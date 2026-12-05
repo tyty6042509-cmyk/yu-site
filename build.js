@@ -5,7 +5,8 @@
  *   1. 把整個網站複製到 dist/
  *   2. 依 reads.json 為每本書產生 /book/<id>/index.html
  *   3. 產生讀後感書庫總表 /book/index.html
- *   4. 產生 sitemap.xml 與 robots.txt
+ *   4. 依 booklists.json 產生主題書單頁 /booklist/<slug>/
+ *   5. 產生 sitemap.xml 與 robots.txt
  *
  * 平常只要更新 reads.json 上傳到 GitHub，就會自動長出新書的頁面。
  * 不需要安裝任何套件。
@@ -165,6 +166,8 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line);margin:0 8px}
 .abody q{font-family:"Noto Serif TC",serif;font-size:14px;line-height:1.7;color:var(--muted);quotes:"「" "」"}
 .abody .go{font-size:13px;letter-spacing:.1em;color:var(--ink)}
 @media(max-width:600px){.arank a{grid-template-columns:24px 60px minmax(0,1fr);gap:12px;padding:12px}.arank img{width:60px}.anum{font-size:17px}.abody b{font-size:16px}}
+.blhero{margin:26px auto 0;max-width:420px}.blhero img{width:100%;height:auto;border-radius:4px;display:block;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.pgs{font-family:"Noto Serif TC",serif;color:var(--gold)}
 /* 書庫：搜尋＋浮動目錄 */
 .sbox{margin:24px 0 0}
 .search{width:100%;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px}
@@ -297,6 +300,20 @@ function validate() {
       const name = e && e.title ? `活動「${e.title}」` : `events.json 第 ${i + 1} 筆`;
       if (e.date && !/^\d{4}[.\-/]\d{2}[.\-/]\d{2}$/.test(String(e.date).trim())) errors.push(`${name} 的日期「${e.date}」格式要像 2026.09.05`);
       (e.photos || []).forEach(f => { if (!exists('img/' + f)) errors.push(`${name} 的照片不存在：img/${f}`); });
+    });
+  }
+  // booklists.json（主題書單頁）
+  const bl = readJSON('booklists.json', false);
+  if (bl) {
+    const bookIds = new Set(((data && data.books) || []).map(b => b && b.id));
+    const slugs = {};
+    (bl.lists || []).forEach((l, i) => {
+      const name = l && l.title ? `書單「${l.title}」` : `booklists.json 第 ${i + 1} 筆`;
+      if (!l.slug || !/^[a-z0-9-]+$/.test(l.slug)) errors.push(`${name} 的 slug「${l.slug || ''}」只能用小寫英文、數字和 -`);
+      else if (slugs[l.slug]) errors.push(`${name} 和 ${slugs[l.slug]} 的 slug 重複了：${l.slug}`);
+      else slugs[l.slug] = name;
+      if (l.cover && !exists(l.cover)) errors.push(`${name} 的封面圖不存在：${l.cover}`);
+      (l.items || []).forEach((it, k) => { if (!bookIds.has(it.id)) errors.push(`${name} 第 ${k + 1} 本的 id「${it.id}」在 reads.json 裡找不到`); });
     });
   }
   readJSON('config.json', false);
@@ -492,6 +509,9 @@ top.addEventListener('click',()=>scrollTo({top:0,behavior:rm}));
   // 3b. 書蟲派對活動紀錄
   const evUrls = buildEvents();
 
+  // 3c. 主題書單頁
+  const listUrls = buildBooklists(books);
+
   // 4. sitemap.xml + robots.txt
   const newest = withNote.map(b => b.date).filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
   const urls = [
@@ -500,6 +520,7 @@ top.addEventListener('click',()=>scrollTo({top:0,behavior:rm}));
     ...withNote.map(b => ({ loc: SITE + bookUrl(b), lastmod: b.date })),
     ...evUrls,
     ...authorUrls,
+    ...listUrls,
   ];
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
@@ -509,7 +530,80 @@ top.addEventListener('click',()=>scrollTo({top:0,behavior:rm}));
     fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   }
 
-  console.log(`✔ 產生 ${withNote.length} 篇讀後感頁面、${evUrls.length ? evUrls.length - 1 : 0} 篇活動紀錄、書庫總表、sitemap.xml（共 ${urls.length} 個網址）`);
+  console.log(`✔ 產生 ${withNote.length} 篇讀後感頁面、${evUrls.length ? evUrls.length - 1 : 0} 篇活動紀錄、${listUrls.length ? listUrls.length - 1 : 0} 份主題書單、書庫總表、sitemap.xml（共 ${urls.length} 個網址）`);
+}
+
+
+/* ---------- 主題書單：/booklist/<slug>/ ---------- */
+function buildBooklists(books) {
+  const fp = path.join(ROOT, 'booklists.json');
+  if (!fs.existsSync(fp)) return [];
+  const lists = (JSON.parse(fs.readFileSync(fp, 'utf8')).lists || []).filter(l => l && l.slug && (l.items || []).length);
+  if (!lists.length) return [];
+  const byId = Object.fromEntries(books.map(b => [b.id, b]));
+  const urls = [];
+  lists.forEach(l => {
+    const url = `/booklist/${l.slug}/`;
+    const items = l.items.map(it => ({ ...it, b: byId[it.id] })).filter(x => x.b);
+    const n = items.length;
+    const titles = items.slice(0, 5).map(x => `《${x.b.title}》`).join('');
+    const title = `${l.seoTitle || l.title}｜${BRAND}`;
+    const desc = cut(`${flat(l.intro)} 收錄${titles}${n > 5 ? '等' : ''}。`, 140);
+    const image = l.cover ? abs(l.cover) : SITE + '/img/og.jpg';
+    const lastmod = [l.date, ...items.map(x => x.b.date)].filter(Boolean).sort().pop();
+    const schema = {
+      '@context': 'https://schema.org', '@type': 'CollectionPage', name: l.title, headline: l.seoTitle || l.title, description: flat(l.intro),
+      url: SITE + url, inLanguage: 'zh-Hant', image, dateModified: lastmod,
+      author: { '@type': 'Person', name: BRAND, url: SITE + '/' },
+      mainEntity: { '@type': 'ItemList', numberOfItems: n, itemListOrder: 'https://schema.org/ItemListOrderAscending',
+        itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + bookUrl(x.b),
+          item: { '@type': 'Book', name: x.b.title, author: { '@type': 'Person', name: x.b.author }, ...(x.pages ? { numberOfPages: x.pages } : {}), ...(x.publisher ? { publisher: { '@type': 'Organization', name: x.publisher } } : {}), ...(x.b.cover ? { image: abs(x.b.cover) } : {}) } })) },
+    };
+    const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Yu聿', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: '主題書單', item: SITE + '/booklist/' },
+      { '@type': 'ListItem', position: 3, name: l.title, item: SITE + url },
+    ] };
+    const others = lists.filter(o => o !== l);
+    const html = head({ title, desc, url, image, type: 'website', extra: `<script type="application/ld+json">${ld(schema)}</script>\n<script type="application/ld+json">${ld(crumbs)}</script>` }) + `
+<main>
+  <p class="crumb"><a href="/">Yu聿</a> ／ <a href="/booklist/">主題書單</a> ／ ${esc(l.title)}</p>
+  <p class="no"><i></i>BOOK LIST</p>
+  <h1>${esc(l.title)}</h1>
+  <p class="lede">${esc(flat(l.intro))}</p>
+  ${l.cover ? `<figure class="blhero"><img src="${esc(rel(l.cover))}" alt="${esc(l.title)}書單封面" width="1080" height="1350"></figure>` : ''}
+  <ol class="arank">
+    ${items.map((x, i) => { const b = x.b, q = flat(x.quote) || flat(b.quote) || flat(b.note); return `<li><a href="${bookUrl(b)}">
+      <span class="anum">${String(i + 1).padStart(2, '0')}</span>
+      ${b.cover ? `<img src="${esc(rel(b.cover))}" alt="《${esc(b.title)}》書封" loading="lazy">` : '<span></span>'}
+      <span class="abody">
+        <span class="rmeta">${x.pages ? `<span class="pgs">${x.pages} 頁</span>` : ''}${x.publisher ? `<span>${esc(x.publisher)}</span>` : ''}${stars(b.rating) ? `<span class="stars">${'★'.repeat(stars(b.rating))}${'☆'.repeat(5 - stars(b.rating))}</span><span>${RL[stars(b.rating)]}</span>` : ''}</span>
+        <b>《${esc(b.title)}》${esc(b.author)}</b>
+        ${q ? `<q>${esc(cut(q, 90))}</q>` : ''}
+        <span class="go">讀完整讀後感 →</span>
+      </span></a></li>`; }).join('\n')}
+  </ol>
+  ${others.length ? `<section class="sec"><p class="no"><i></i>MORE LISTS</p><h2>其他主題書單</h2><div class="apick">${others.map(o => `<a href="/booklist/${o.slug}/">${esc(o.title)}</a>`).join('')}</div></section>` : ''}
+  ${cta()}
+</main>` + foot();
+    const dir = path.join(OUT, 'booklist', l.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), html);
+    urls.push({ loc: SITE + url, lastmod });
+  });
+  // /booklist/ 總覽
+  const idx = head({ title: `主題書單：${lists.map(l => l.title).join('、')}｜${BRAND}`, desc: cut(`Yu聿 整理的主題書單：${lists.map(l => l.title).join('、')}。每本附讀後感摘句與完整心得。`, 140), url: '/booklist/', image: lists[0].cover ? abs(lists[0].cover) : SITE + '/img/og.jpg', type: 'website' }) + `
+<main>
+  <p class="crumb"><a href="/">Yu聿</a> ／ 主題書單</p>
+  <h1>主題書單</h1>
+  <p class="lede">依主題整理的書單，每本都附上讀後感。更多圖卡版書單在<a href="/#lists">首頁</a>。</p>
+  <div class="apick big">${lists.map(l => `<a href="/booklist/${l.slug}/">${esc(l.title)}<small>${l.items.length} 本</small></a>`).join('')}</div>
+  ${cta()}
+</main>` + foot();
+  fs.mkdirSync(path.join(OUT, 'booklist'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'booklist', 'index.html'), idx);
+  urls.unshift({ loc: SITE + '/booklist/', lastmod: urls.map(u => u.lastmod).filter(Boolean).sort().pop() });
+  return urls;
 }
 
 
