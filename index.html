@@ -645,11 +645,11 @@ $('#partyCards').innerHTML=[
  {title:'邀讀紀錄',img:'invite.jpg',desc:'與出版社合作的試讀與邀讀紀錄。',go:'看邀讀紀錄',url:L.invite}].map(card).join('');
 const R=(k,n)=>Array.from({length:n},(_,i)=>`lists/${k}${i}.jpg`);
 const BL=[
+ {title:'我愛的那些內容扎實的「薄」書',slides:R('t',11),desc:'200 頁以內，篇幅很薄、內容一點都不薄。',url:'',page:'/booklist/thin-books/'},
  {title:'萬聖節書單',slides:R('x',19),desc:'適合在秋夜讀的詭譎故事。',url:'https://www.instagram.com/p/DfIKDvSky0T/'},
- {title:'彩虹書單',slides:R('r',14),desc:'看見另一面的彩虹',url:'https://www.instagram.com/p/Dfwt9TgE2PH/'},
  {title:'每人此生必看書單',slides:R('m',15),desc:'書蟲們心中，一生至少要讀一次的書。',url:'https://www.instagram.com/p/Db4bUvok9vd/'},
  {title:'絕版書單',slides:['img/outprint.jpg',...R('o',6).slice(1)],desc:'那些年，我追過的絕版書們。',url:'https://www.instagram.com/p/DdoD_yfk9Ix/',page:'/booklist/out-of-print/'},
- {title:'我愛的那些內容扎實的「薄」書',slides:R('t',11),desc:'200 頁以內，篇幅很薄、內容一點都不薄。',url:'',page:'/booklist/thin-books/'}];
+ {title:'彩虹書單',slides:R('r',14),desc:'看見另一面的彩虹',url:'https://www.instagram.com/p/Dfwt9TgE2PH/'}];
 $('#listCards').innerHTML=BL.map((c,i)=>`<button class="card bl" data-i="${i}"><div class="pic"><img src="${c.slides[0]}" alt="${c.title}" loading="lazy">${c.slides.length>1?`<span class="cnt">${c.slides.length} 張</span>`:''}</div>
  <div class="body"><h3>${c.title}</h3><p>${c.desc}</p><span class="go">翻開書單 →</span></div></button>`).join('');
 {const V=$('#viewer'),T=$('#vTrack');let cur=null,last=null;
