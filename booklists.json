@@ -118,6 +118,68 @@
           "quote": "這本的好看，不在於那些詭計或是兇手追緝，而是關於家人——同時又是精神病人——相處的那些點滴。"
         }
       ]
+    },
+    {
+      "slug": "rainbow",
+      "title": "彩虹書單",
+      "seoTitle": "彩虹書單：依書封顏色排列的 12 本好書推薦",
+      "intro": "看見另一面的彩虹。這份書單把 Yu聿 讀過的 12 本書依書封顏色由紅到紫排成一道彩虹，每本附上讀後感摘句，點進去可以讀完整心得。",
+      "slides": [
+        "lists/r0.jpg",
+        "lists/r1.jpg",
+        "lists/r2.jpg",
+        "lists/r3.jpg",
+        "lists/r4.jpg",
+        "lists/r5.jpg",
+        "lists/r6.jpg",
+        "lists/r7.jpg",
+        "lists/r8.jpg",
+        "lists/r9.jpg",
+        "lists/r10.jpg",
+        "lists/r11.jpg",
+        "lists/r12.jpg",
+        "lists/r13.jpg"
+      ],
+      "date": "2026-12-05",
+      "items": [
+        {
+          "id": "bmvgy6r9zb4uuk"
+        },
+        {
+          "id": "bmusduo45uw8v3"
+        },
+        {
+          "id": "bmtss90zin5k1h",
+          "quote": "於我們這個時代生存，戰爭對我們來說真的好遙遠，或者說是難以想像。"
+        },
+        {
+          "id": "bmwhrijl2jr6wj"
+        },
+        {
+          "id": "bmvlqqkezvnkgw"
+        },
+        {
+          "id": "bmtss90ziwpjs7"
+        },
+        {
+          "id": "bmvys1250swjjt"
+        },
+        {
+          "id": "bmuvh8pfqk8v7p"
+        },
+        {
+          "id": "bmuffjafk09onk"
+        },
+        {
+          "id": "bmv2g9oprozmwt"
+        },
+        {
+          "id": "bmtxuha5ib9vut"
+        },
+        {
+          "id": "bmujtpmvwaznp0"
+        }
+      ]
     }
   ]
 }
