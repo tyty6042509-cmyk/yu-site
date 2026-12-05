@@ -166,7 +166,15 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line);margin:0 8px}
 .abody q{font-family:"Noto Serif TC",serif;font-size:14px;line-height:1.7;color:var(--muted);quotes:"「" "」"}
 .abody .go{font-size:13px;letter-spacing:.1em;color:var(--ink)}
 @media(max-width:600px){.arank a{grid-template-columns:24px 60px minmax(0,1fr);gap:12px;padding:12px}.arank img{width:60px}.anum{font-size:17px}.abody b{font-size:16px}}
-.blhero{margin:26px auto 0;max-width:420px}.blhero img{width:100%;height:auto;border-radius:4px;display:block;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.blgal{position:relative;margin:26px auto 0;max-width:440px}
+.bltrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5}
+.bltrack::-webkit-scrollbar{display:none}.bltrack:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bltrack figure{flex:0 0 100%;margin:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+.bltrack img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.2))}
+.blnav{position:absolute;top:calc(50% - 32px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(248,247,244,.92);color:#1f2125;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.blnav.prev{left:-56px}.blnav.next{right:-56px}.blnav:disabled{opacity:.3;cursor:default}
+.blnum{text-align:center;font-size:13px;letter-spacing:.12em;color:var(--muted);margin:12px 0 0}
+@media(max-width:600px){.blnav{display:none}}
 .pgs{font-family:"Noto Serif TC",serif;color:var(--gold)}
 /* 書庫：搜尋＋浮動目錄 */
 .sbox{margin:24px 0 0}
@@ -312,7 +320,7 @@ function validate() {
       if (!l.slug || !/^[a-z0-9-]+$/.test(l.slug)) errors.push(`${name} 的 slug「${l.slug || ''}」只能用小寫英文、數字和 -`);
       else if (slugs[l.slug]) errors.push(`${name} 和 ${slugs[l.slug]} 的 slug 重複了：${l.slug}`);
       else slugs[l.slug] = name;
-      if (l.cover && !exists(l.cover)) errors.push(`${name} 的封面圖不存在：${l.cover}`);
+      (l.slides || []).forEach(f => { if (!exists(f)) errors.push(`${name} 的圖卡不存在：${f}`); });
       (l.items || []).forEach((it, k) => { if (!bookIds.has(it.id)) errors.push(`${name} 第 ${k + 1} 本的 id「${it.id}」在 reads.json 裡找不到`); });
     });
   }
@@ -549,7 +557,8 @@ function buildBooklists(books) {
     const titles = items.slice(0, 5).map(x => `《${x.b.title}》`).join('');
     const title = `${l.seoTitle || l.title}｜${BRAND}`;
     const desc = cut(`${flat(l.intro)} 收錄${titles}${n > 5 ? '等' : ''}。`, 140);
-    const image = l.cover ? abs(l.cover) : SITE + '/img/og.jpg';
+    const slides = l.slides || [];
+    const image = slides.length ? abs(slides[0]) : SITE + '/img/og.jpg';
     const lastmod = [l.date, ...items.map(x => x.b.date)].filter(Boolean).sort().pop();
     const schema = {
       '@context': 'https://schema.org', '@type': 'CollectionPage', name: l.title, headline: l.seoTitle || l.title, description: flat(l.intro),
@@ -571,7 +580,10 @@ function buildBooklists(books) {
   <p class="no"><i></i>BOOK LIST</p>
   <h1>${esc(l.title)}</h1>
   <p class="lede">${esc(flat(l.intro))}</p>
-  ${l.cover ? `<figure class="blhero"><img src="${esc(rel(l.cover))}" alt="${esc(l.title)}書單封面" width="1080" height="1350"></figure>` : ''}
+  ${slides.length ? `<div class="blgal" aria-roledescription="carousel" aria-label="${esc(l.title)}圖卡">
+    <div class="bltrack" tabindex="0">${slides.map((f, i) => `<figure><img src="${esc(rel(f))}" alt="${esc(l.title)}圖卡 第 ${i + 1} 張" ${i > 1 ? 'loading="lazy"' : ''}></figure>`).join('')}</div>
+    ${slides.length > 1 ? `<button type="button" class="blnav prev" aria-label="上一張">‹</button><button type="button" class="blnav next" aria-label="下一張">›</button><p class="blnum"><span>1</span> / ${slides.length}・左右滑動翻頁</p>` : ''}
+  </div>` : ''}
   <ol class="arank">
     ${items.map((x, i) => { const b = x.b, q = flat(x.quote) || flat(b.quote) || flat(b.note); return `<li><a href="${bookUrl(b)}">
       <span class="anum">${String(i + 1).padStart(2, '0')}</span>
@@ -583,6 +595,10 @@ function buildBooklists(books) {
         <span class="go">讀完整讀後感 →</span>
       </span></a></li>`; }).join('\n')}
   </ol>
+  <script>(function(){var g=document.querySelector('.blgal');if(!g)return;var t=g.querySelector('.bltrack'),n=g.querySelector('.blnum span'),p=g.querySelector('.prev'),x=g.querySelector('.next'),c=t.children.length;
+  function i(){return Math.round(t.scrollLeft/t.clientWidth)}function u(){var k=i();if(n)n.textContent=k+1;if(p)p.disabled=k<=0;if(x)x.disabled=k>=c-1}
+  function go(d){t.scrollBy({left:d*t.clientWidth,behavior:'smooth'})}if(p)p.onclick=function(){go(-1)};if(x)x.onclick=function(){go(1)};
+  t.addEventListener('scroll',function(){clearTimeout(t._t);t._t=setTimeout(u,60)},{passive:true});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});u()})();</script>
   ${others.length ? `<section class="sec"><p class="no"><i></i>MORE LISTS</p><h2>其他主題書單</h2><div class="apick">${others.map(o => `<a href="/booklist/${o.slug}/">${esc(o.title)}</a>`).join('')}</div></section>` : ''}
   ${cta()}
 </main>` + foot();
@@ -592,7 +608,7 @@ function buildBooklists(books) {
     urls.push({ loc: SITE + url, lastmod });
   });
   // /booklist/ 總覽
-  const idx = head({ title: `主題書單：${lists.map(l => l.title).join('、')}｜${BRAND}`, desc: cut(`Yu聿 整理的主題書單：${lists.map(l => l.title).join('、')}。每本附讀後感摘句與完整心得。`, 140), url: '/booklist/', image: lists[0].cover ? abs(lists[0].cover) : SITE + '/img/og.jpg', type: 'website' }) + `
+  const idx = head({ title: `主題書單：${lists.map(l => l.title).join('、')}｜${BRAND}`, desc: cut(`Yu聿 整理的主題書單：${lists.map(l => l.title).join('、')}。每本附讀後感摘句與完整心得。`, 140), url: '/booklist/', image: (lists[0].slides || []).length ? abs(lists[0].slides[0]) : SITE + '/img/og.jpg', type: 'website' }) + `
 <main>
   <p class="crumb"><a href="/">Yu聿</a> ／ 主題書單</p>
   <h1>主題書單</h1>
