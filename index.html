@@ -564,7 +564,7 @@ a.rcard{text-decoration:none;color:inherit}
     <div class="vhead"><h3 id="vTitle"></h3><span id="vNum"></span><button class="x" id="vX" aria-label="關閉">×</button></div>
     <div class="vwrap"><div class="vtrack" id="vTrack"></div>
       <button class="vnav prev" id="vPrev" aria-label="上一張">‹</button><button class="vnav next" id="vNext" aria-label="下一張">›</button></div>
-    <div class="vfoot"><span class="muted">左右滑動翻頁</span><a class="btn ghost" id="vIg" href="#" target="_blank" rel="noopener">在 Instagram 看原文、留言</a></div>
+    <div class="vfoot"><span class="muted">左右滑動翻頁</span><a class="btn ghost" id="vPage" href="#">看文字版書單與讀後感</a><a class="btn ghost" id="vIg" href="#" target="_blank" rel="noopener">在 Instagram 看原文、留言</a></div>
   </div>
 </div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="活動照片"><button class="x" id="lbX" aria-label="關閉">×</button><img id="lbImg" alt=""><p id="lbCap"></p><a class="tolib lbto" href="/party/">看每一場活動的會後感 →</a></div>
@@ -574,6 +574,7 @@ a.rcard{text-decoration:none;color:inherit}
   <h2>主題書單</h2>
   <p class="muted">依照節日、主題與心情整理的書單，點開就能一張張翻閱。</p>
   <div class="grid" id="listCards"></div>
+  <p class="muted" style="margin-top:22px"><a href="/booklist/">看文字版主題書單 →</a></p>
 </div></section>
 
 <section class="band pod" id="podcast"><div class="wrap two">
@@ -656,15 +657,16 @@ $('#partyCards').innerHTML=[
  {title:'邀讀紀錄',img:'invite.jpg',desc:'與出版社合作的試讀與邀讀紀錄。',go:'看邀讀紀錄',url:L.invite}].map(card).join('');
 const R=(k,n)=>Array.from({length:n},(_,i)=>`lists/${k}${i}.jpg`);
 const BL=[
+ {title:'我愛的那些內容扎實的「薄」書',slides:R('t',11),desc:'200 頁以內，篇幅很薄、內容一點都不薄。',url:'',page:'/booklist/thin-books/'},
  {title:'萬聖節書單',slides:R('x',19),desc:'適合在秋夜讀的詭譎故事。',url:'https://www.instagram.com/p/DfIKDvSky0T/'},
- {title:'彩虹書單',slides:R('r',14),desc:'看見另一面的彩虹',url:'https://www.instagram.com/p/Dfwt9TgE2PH/'},
  {title:'每人此生必看書單',slides:R('m',15),desc:'書蟲們心中，一生至少要讀一次的書。',url:'https://www.instagram.com/p/Db4bUvok9vd/'},
- {title:'絕版書單',slides:['img/outprint.jpg',...R('o',6).slice(1)],desc:'那些年，我追過的絕版書們。',url:'https://www.instagram.com/p/DdoD_yfk9Ix/'}];
+ {title:'絕版書單',slides:['img/outprint.jpg',...R('o',6).slice(1)],desc:'那些年，我追過的絕版書們。',url:'https://www.instagram.com/p/DdoD_yfk9Ix/',page:'/booklist/out-of-print/'},
+ {title:'彩虹書單',slides:R('r',14),desc:'看見另一面的彩虹',url:'https://www.instagram.com/p/Dfwt9TgE2PH/',page:'/booklist/rainbow/'}];
 $('#listCards').innerHTML=BL.map((c,i)=>`<button class="card bl" data-i="${i}"><div class="pic"><img src="${c.slides[0]}" alt="${c.title}" loading="lazy">${c.slides.length>1?`<span class="cnt">${c.slides.length} 張</span>`:''}</div>
  <div class="body"><h3>${c.title}</h3><p>${c.desc}</p><span class="go">翻開書單 →</span></div></button>`).join('');
 {const V=$('#viewer'),T=$('#vTrack');let cur=null,last=null;
  const upd=()=>{const i=Math.round(T.scrollLeft/T.clientWidth);$('#vNum').textContent=`${i+1} / ${cur.slides.length}`;$('#vPrev').disabled=i<=0;$('#vNext').disabled=i>=cur.slides.length-1};
- const open=i=>{cur=BL[i];last=document.activeElement;$('#vTitle').textContent=cur.title;$('#vIg').href=cur.url;
+ const open=i=>{cur=BL[i];last=document.activeElement;$('#vTitle').textContent=cur.title;$('#vIg').href=cur.url||'#';$('#vIg').style.display=cur.url?'':'none';$('#vPage').href=cur.page||'#';$('#vPage').style.display=cur.page?'':'none';
   T.innerHTML=cur.slides.map((s,k)=>`<div class="vs"><img src="${s}" alt="${cur.title} 第 ${k+1} 張" ${k>1?'loading="lazy"':''}></div>`).join('');
   V.classList.add('on');document.body.classList.add('lock');T.scrollLeft=0;upd();$('#vX').focus()};
  const close=()=>{V.classList.remove('on');document.body.classList.remove('lock');last?.focus?.()};
@@ -797,7 +799,7 @@ let cur=-1,lastFocus=null;
 function openR(i){
   const b=view[i];if(!b)return;cur=i;
   if(!reader.classList.contains('on'))lastFocus=document.activeElement;
-  const paras=b.note?b.note.split(/\n+/).filter(s=>s.trim()).filter((s,i)=>!(i===0&&b.quote&&s.trim()===String(b.quote).trim())).map(p=>`<p>${esc(p)}</p>`).join(''):'<p class="muted">這本還沒有寫讀後感。</p>';
+  const paras=b.note?b.note.split(/\n+/).filter(s=>s.trim()).map(p=>`<p>${esc(p)}</p>`).join(''):'<p class="muted">這本還沒有寫讀後感。</p>';
   sheet.style.setProperty('--c',CC[b.cat]||CC['未分類']);
   sheet.innerHTML=`<button class="x" id="rClose" aria-label="關閉">×</button>
    <div class="rmeta"><span>${esc(b.date)}</span>${b.day?`<span>${esc(dayLabel(b))}</span>`:''}<span>${esc(b.cat)}</span>${b.rating?`<span class="stars">${esc(b.rating)}</span><span class="rlabel">${esc(rlabel(b.rating))}</span>`:''}</div>
@@ -896,7 +898,7 @@ let books=[],events=[],ready=false,last=null;
 const SECTIONS=[
  {t:'關於 Yu聿',d:'獨立內容創作者、《書蟲派對》主辦人、《尼采一下》主持人',k:'關於 介紹 yu聿 主辦人 創作者',h:'#about'},
  {t:'書蟲派對・閱讀社群',d:'線上 LINE 社群與台灣各地的實體讀書會',k:'書蟲派對 讀書會 社群 line 聚會 報名',h:'#party'},
- {t:'主題書單',d:'萬聖節書單、彩虹書單、每人此生必看書單、絕版書單',k:'書單 萬聖節 彩虹 此生必看 絕版 推薦',h:'#lists'},
+ {t:'主題書單',d:'萬聖節書單、彩虹書單、每人此生必看書單、絕版書單、薄書書單',k:'書單 萬聖節 彩虹 此生必看 絕版 推薦 薄書 200頁 短篇',h:'#lists'},
  {t:'《尼采一下》Podcast',d:'用日常的語言聊哲學',k:'尼采一下 尼采 podcast 哲學 spotify apple',h:'#podcast'},
  {t:'支持 yu聿',d:'抖內支持、所有連結',k:'支持 抖內 贊助 portaly',h:'#support'},
  {t:'合作洽談',d:'合作邀約、試讀、活動洽詢',k:'合作 邀約 試讀 洽詢 email 聯絡',h:'#contact'}];
