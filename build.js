@@ -454,9 +454,9 @@ function yuShare(w){if(!w)return;var enc=encodeURIComponent,btn=w.querySelector(
   if(m[k]){set(false);window.open(m[k],'_blank','noopener')}});}
 yuShare(document.querySelector('.shwrap'));
 (function(){var h=document.querySelector('article h1'),c=document.querySelector('article .bigc');var run=function(){yuFit(h,c)};run();if(document.fonts)document.fonts.ready.then(run);addEventListener('resize',run);})();
-/* 咖啡杯：讀到文末（分享鈕出現）時跳出一次提示，4 秒後收起 */
+/* 咖啡杯：讀到文末（分享鈕出現）時跳出提示，4 秒後收起；同一次造訪只跳一次（連看多篇不會一直跳） */
 (function(){var t=document.querySelector('.shrow');if(!t||!window.IntersectionObserver)return;
- var io=new IntersectionObserver(function(es){var c=document.getElementById('cupFab');if(c&&es[0].isIntersecting){io.disconnect();c.classList.add('say');setTimeout(function(){c.classList.remove('say')},4000)}});io.observe(t);})();
+ var io=new IntersectionObserver(function(es){var c=document.getElementById('cupFab');if(c&&es[0].isIntersecting){io.disconnect();try{if(sessionStorage.getItem('yuCup'))return;sessionStorage.setItem('yuCup','1')}catch(e){}c.classList.add('say');setTimeout(function(){c.classList.remove('say')},4000)}});io.observe(t);})();
 </script>
 <a class="cupfab" id="cupFab" href="${LINKS.support}" target="_blank" rel="noopener" aria-label="請我喝杯咖啡（抖內支持）"><span class="tip">請我喝杯咖啡</span><svg viewBox="0 0 24 24"><path class="steam" d="M9 2.5c-.8.9.8 1.6 0 2.5"/><path class="steam" d="M13 2.5c-.8.9.8 1.6 0 2.5"/><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M3 21.5h15"/></svg></a>` + foot();
 

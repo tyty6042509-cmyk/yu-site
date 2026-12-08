@@ -943,9 +943,9 @@ addEventListener('keydown',e=>{
   if(!gs.hidden&&e.key==='Escape'){e.stopImmediatePropagation();close();return}
   if(gs.hidden&&e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)&&!document.querySelector('.reader.on')){e.preventDefault();open()}},true);
 })();
-// 咖啡杯：往下讀到一半時，跳出一次「請我喝杯咖啡」，4 秒後收起（每次造訪只跳一次）
+// 咖啡杯：往下讀到一半時，跳出一次「請我喝杯咖啡」，4 秒後收起（同一次造訪、跨頁面只跳一次）
 (()=>{const c=document.getElementById('cupFab');if(!c)return;let done=false;
-addEventListener('scroll',()=>{if(done)return;const h=document.documentElement;if(scrollY/(h.scrollHeight-innerHeight)>.45){done=true;c.classList.add('say');setTimeout(()=>c.classList.remove('say'),4000)}},{passive:true})})();
+addEventListener('scroll',()=>{if(done)return;const h=document.documentElement;if(scrollY/(h.scrollHeight-innerHeight)>.45){done=true;try{if(sessionStorage.getItem('yuCup'))return;sessionStorage.setItem('yuCup','1')}catch(e){}c.classList.add('say');setTimeout(()=>c.classList.remove('say'),4000)}},{passive:true})})();
 </script>
 </body>
 </html>
