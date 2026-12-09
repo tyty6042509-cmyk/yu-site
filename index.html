@@ -305,6 +305,12 @@ nav{background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .partyband .motto{color:#d8cdb8}
 .partyband .btn{background:#e9e7e3;color:#1c1e23}
 .partyband .card{background:#23252b;border-color:#2f3137}
+.card.duo:hover{transform:none;box-shadow:none}.card.duo .pic{display:block}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.cbtn{flex:1;min-width:0;text-align:center;white-space:nowrap;padding:9px 12px;border-radius:999px;font-size:14px;letter-spacing:.08em;text-decoration:none;background:#e9e7e3;color:#1c1e23;transition:background .25s}
+.cbtn:hover{background:#fff}.cbtn.alt{background:transparent;color:#d8cdb8;border:1px solid #4a4c52}.cbtn.alt:hover{border-color:#d8cdb8}
+.cbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.moments{padding-top:clamp(8px,2vw,24px)}.moments .gal-head{margin-top:0}
 .partyband .card h3{color:#f1efe9}.partyband .card p{color:#9a978f}.partyband .go{color:#d8cdb8}
 .partyband .gal-head h3{color:#f1efe9}
 .card{border-radius:3px}
@@ -512,7 +518,7 @@ a.rcard{text-decoration:none;color:inherit}
     </div>
     <p>獨立內容創作者、閱讀社群《書蟲派對》主辦人、哲學 Podcast《尼采一下》主持人。</p>
     <p>從花蓮的第一場讀書聚會開始，書蟲派對一路走到台北、台中、台南。</p>
-    <p>書評曾刊登於誠品官網，也與遠足文化、奇光、行路等出版社合作邀讀。</p>
+    <p>書評曾刊登於誠品官網；曾受邀至<a href="https://www.instagram.com/p/DcaNxC1mFs0/" target="_blank" rel="noopener">雨樵懶人書店</a>擔任講者，講題「閱讀是一個人的事，還是一群人的派對？」；也與皇冠、大塊、木馬等出版社合作邀讀。</p>
   </div>
 </div></section>
 
@@ -555,9 +561,6 @@ a.rcard{text-decoration:none;color:inherit}
     </div>
   </div>
   <div class="grid" id="partyCards"></div>
-  <div class="gal-head"><p class="no">MOMENTS</p><h3>聚會現場</h3></div>
-  <div class="gal" id="gal"></div>
-  <p class="alllink"><a href="/party/" style="color:#b9b6b0;border-color:#3a3c42">看每一場活動的會後感 →</a></p>
 </div></section>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vTitle">
   <div class="vbox">
@@ -575,6 +578,12 @@ a.rcard{text-decoration:none;color:inherit}
   <p class="muted">依照節日、主題與心情整理的書單，點開就能一張張翻閱。</p>
   <div class="grid" id="listCards"></div>
   <p class="muted" style="margin-top:22px"><a href="/booklist/">看文字版主題書單 →</a></p>
+</div></section>
+
+<section class="band moments" id="moments"><div class="wrap">
+  <div class="gal-head"><p class="no">MOMENTS</p><h3>聚會現場</h3></div>
+  <div class="gal" id="gal"></div>
+  <p class="alllink"><a href="/party/">看每一場活動的會後感 →</a></p>
 </div></section>
 
 <section class="band pod" id="podcast"><div class="wrap two">
@@ -646,13 +655,14 @@ const jump=h=>{const t=document.querySelector(h);if(!t)return;const top=t.getBou
  try{window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}catch(_){window.scrollTo(0,top)}};
 
 /* ---------- cards ---------- */
-const card=c=>`<a class="card" href="${c.url}"><div class="pic"><img src="img/${c.img}" alt="${c.title}" loading="lazy"></div>
+const card=c=>c.btns?`<div class="card duo"><a class="pic" href="${c.btns[1].url}" tabindex="-1" aria-hidden="true"><img src="img/${c.img}" alt="" loading="lazy"></a>
+ <div class="body"><h3>${c.title}</h3><p>${c.desc}</p><div class="cbtns">${c.btns.map((b,i)=>`<a class="cbtn${i?' alt':''}" href="${b.url}"${b.ext?' target="_blank" rel="noopener"':''}>${b.t} →</a>`).join('')}</div></div></div>`:`<a class="card" href="${c.url}"><div class="pic"><img src="img/${c.img}" alt="${c.title}" loading="lazy"></div>
  <div class="body"><h3>${c.title}</h3><p>${c.desc}</p><span class="go">${c.go} →</span></div></a>`;
 const L={line:'https://line.me/ti/g2/36DOh-WVhRweSjRsBYB60fqVSt74QQEZLzNZzw',monthly:'https://www.instagram.com/s/aGlnaGxpZ2h0OjE4MTE1MDQ3NTc4MTMyOTMx?story_media_id=3823335998785570026_31920419739',
  invite:'https://www.instagram.com/s/aGlnaGxpZ2h0OjE4MDY3MjI3OTU5NDMwMTc4?story_media_id=3876627177996011252_31920419739',accu:'https://www.accupass.com/organizer/detail/2509190923031367725696',
  ig:'https://www.instagram.com/tyty.1994',th:'https://www.threads.com/@tyty.1994',portaly:'https://portaly.cc/tyty.1994',support:'https://portaly.cc/tyty.1994/support',spotify:'https://open.spotify.com/show/6W7hP7f1xya9A0VV93mlxS'};
 $('#partyCards').innerHTML=[
- {title:'實體活動紀錄',img:'party-cover.jpg',desc:'台北、台中、台南、花蓮的讀書聚會與週年活動，報名請到 Accupass。',go:'看活動頁',url:L.accu},
+ {title:'實體活動',img:'party-cover.jpg',desc:'台北、台中、台南、花蓮的讀書聚會與週年活動。',btns:[{t:'報名活動',url:L.accu,ext:1},{t:'活動紀錄',url:'/party/'}]},
  {title:'每月書單企劃',img:'monthly.jpg',desc:'每個月的共讀與推薦書單，收在 Instagram 精選動態。',go:'看每月書單',url:L.monthly},
  {title:'邀讀紀錄',img:'invite.jpg',desc:'與出版社合作的試讀與邀讀紀錄。',go:'看邀讀紀錄',url:L.invite}].map(card).join('');
 const R=(k,n)=>Array.from({length:n},(_,i)=>`lists/${k}${i}.jpg`);
@@ -897,6 +907,7 @@ let AUTH=[];
 let books=[],events=[],ready=false,last=null;
 const SECTIONS=[
  {t:'關於 Yu聿',d:'獨立內容創作者、《書蟲派對》主辦人、《尼采一下》主持人',k:'關於 介紹 yu聿 主辦人 創作者',h:'#about'},
+ {t:'聚會現場・活動照片',d:'書蟲派對各地讀書聚會的現場照片',k:'照片 活動照片 聚會 現場 紀錄 會後感',h:'#moments'},
  {t:'書蟲派對・閱讀社群',d:'線上 LINE 社群與台灣各地的實體讀書會',k:'書蟲派對 讀書會 社群 line 聚會 報名',h:'#party'},
  {t:'主題書單',d:'萬聖節書單、彩虹書單、每人此生必看書單、絕版書單、薄書書單',k:'書單 萬聖節 彩虹 此生必看 絕版 推薦 薄書 200頁 短篇',h:'#lists'},
  {t:'《尼采一下》Podcast',d:'用日常的語言聊哲學',k:'尼采一下 尼采 podcast 哲學 spotify apple',h:'#podcast'},
