@@ -16,6 +16,7 @@ const path = require('path');
 
 const SITE = 'https://yu-reading.com';          // 網站正式網址（結尾不要加 /）
 const BRAND = 'Yu聿';
+const INDEXNOW_KEY = '6d8f4342eb6c47820fb1098defbbea97';  // IndexNow 金鑰：部署時自動通知 Bing 等搜尋引擎有新頁面（不要改）
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'dist');
 const SKIP = new Set(['.git', '.github', '.vercel', 'node_modules', 'dist', 'build.js', 'vercel.json', 'package.json', 'package-lock.json', 'README.md', '.gitignore', '.DS_Store']);
@@ -571,6 +572,11 @@ top.addEventListener('click',()=>scrollTo({top:0,behavior:rm}));
     fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   }
 
+  // 5. IndexNow：金鑰檔 + 正式部署時通知最近 3 天新增／更新的網址
+  fs.writeFileSync(path.join(OUT, INDEXNOW_KEY + '.txt'), INDEXNOW_KEY);
+  const since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  pingIndexNow([...new Set(urls.filter(u => (u.lastmod || '') >= since).map(u => u.loc))]);
+
   console.log(`✔ 產生 ${withNote.length} 篇讀後感頁面、${evUrls.length ? evUrls.length - 1 : 0} 篇活動紀錄、${listUrls.length ? listUrls.length - 1 : 0} 份主題書單、書庫總表、sitemap.xml（共 ${urls.length} 個網址）`);
 }
 
@@ -825,6 +831,19 @@ ${paras(e.text)}
     { loc: SITE + '/party/', lastmod: latest },
     ...evs.map(e => ({ loc: SITE + e.url, lastmod: e.iso })),
   ];
+}
+
+/* 通知 IndexNow（Bing、Naver、Yandex 等共用；Google 不支援）。失敗也不影響部署 */
+function pingIndexNow(list) {
+  if (process.env.VERCEL_ENV !== 'production') return;   // 只有正式網站部署才通知，預覽部署跳過
+  if (!list.length || typeof fetch !== 'function') return;
+  fetch('https://api.indexnow.org/indexnow', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify({ host: new URL(SITE).host, key: INDEXNOW_KEY, keyLocation: `${SITE}/${INDEXNOW_KEY}.txt`, urlList: list }),
+    ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(10000) } : {}),
+  }).then(r => console.log(`✔ IndexNow：已通知 ${list.length} 個新網址（回應 ${r.status}）`))
+    .catch(e => console.log('⚠️  IndexNow 通知失敗（不影響部署）：' + e.message));
 }
 
 main();
