@@ -16,7 +16,6 @@ const path = require('path');
 
 const SITE = 'https://yu-reading.com';          // 網站正式網址（結尾不要加 /）
 const BRAND = 'Yu聿';
-const INDEXNOW_KEY = '6d8f4342eb6c47820fb1098defbbea97';  // IndexNow 金鑰：部署時自動通知 Bing 等搜尋引擎有新頁面（不要改）
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'dist');
 const SKIP = new Set(['.git', '.github', '.vercel', 'node_modules', 'dist', 'build.js', 'vercel.json', 'package.json', 'package-lock.json', 'README.md', '.gitignore', '.DS_Store']);
@@ -130,7 +129,6 @@ blockquote{margin:26px 0;padding:14px 0 14px 20px;border-left:3px solid var(--c,
 .rel img{width:52px;aspect-ratio:3/4;object-fit:cover;border-radius:2px;background:var(--line)}
 .rel b{display:block;font-family:"Noto Serif TC",serif;font-weight:500;font-size:15px;line-height:1.4}
 .rel small{color:var(--muted);font-size:12px}
-.inlist{margin:28px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:3px;background:var(--card);font-size:14px;line-height:1.8}.inlist span{color:var(--muted);font-size:12px;letter-spacing:.12em;margin-right:8px}.inlist a{color:inherit;margin-right:12px}
 .cta{margin-top:48px;padding:clamp(24px,4vw,36px);background:#1c1e23;color:#e9e7e3;border-radius:3px}
 .cta h2{font-size:21px;color:#f1efe9}.cta p{color:#b9b6b0;margin:8px 0 0}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -372,29 +370,15 @@ function main() {
   const authors = Object.keys(byAuthor).filter(a => byAuthor[a].length >= MIN_AUTHOR)
     .sort((a, b) => byAuthor[b].length - byAuthor[a].length || a.localeCompare(b, 'zh-Hant'));
   const authorSet = new Set(authors);
-  // 每本書被收錄在哪些主題書單（書頁反向連回書單）
-  const inLists = {};
-  try {
-    const bl = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklists.json'), 'utf8')).lists || [];
-    bl.filter(l => l && l.slug).forEach(l => (l.items || []).forEach(it => (inLists[it.id] = inLists[it.id] || []).push({ url: `/booklist/${l.slug}/`, name: l.seoTitle || l.title })));
-  } catch (e) { /* 沒有書單檔就略過 */ }
   withNote.forEach((b, i) => {
     const n = stars(b.rating);
     const url = bookUrl(b);
     const lead = flat(b.quote) || flat(b.note);
     const desc = cut(`《${b.title}》讀後感・心得${n ? `｜${'★'.repeat(n)} ${RL[n]}` : ''}｜${lead}`, 110);
-    const title = `《${b.title}》讀後感・書評｜${b.author ? b.author + '｜' : ''}${BRAND}`;
+    const title = `《${b.title}》讀後感｜${b.author ? b.author + '｜' : ''}${BRAND}`;
     const image = b.cover ? abs(b.cover) : SITE + '/img/og.jpg';
     const prev = withNote[i - 1], next = withNote[i + 1];
-    // 同作者的其他讀後感（不限三本以上）
-    const myAuthors = splitAuthors(b.author);
-    const sameAuthor = withNote.filter(x => x.id !== b.id && splitAuthors(x.author).some(a => myAuthors.includes(a))).slice(0, 6);
-    const shown = new Set([b.id, ...sameAuthor.map(x => x.id)]);
-    // 同分類：挑日期上最接近的幾本，讓舊文章也分到連結（不再每頁都連到同樣最新的 6 本）
-    const related = withNote.map((x, j) => ({ x, d: Math.abs(j - i) }))
-      .filter(o => !shown.has(o.x.id) && o.x.category === b.category)
-      .sort((p, q) => p.d - q.d).slice(0, 6).map(o => o.x);
-    const lists = inLists[b.id] || [];
+    const related = withNote.filter(x => x.id !== b.id && x.category === b.category).slice(0, 6);
     const schema = {
       '@context': 'https://schema.org',
       '@type': 'Review',
@@ -409,7 +393,7 @@ function main() {
         ...(b.author ? { author: { '@type': 'Person', name: b.author } } : {}),
         ...(b.cover ? { image: abs(b.cover) } : {}),
       },
-      ...(n ? { reviewRating: { '@type': 'Rating', ratingValue: n, bestRating: 5, worstRating: 1 } } : {}),
+      ...(n >= 4 ? { reviewRating: { '@type': 'Rating', ratingValue: n, bestRating: 5, worstRating: 1 } } : {}),
       reviewBody: flat(b.note),
     };
     const crumbs = {
@@ -442,8 +426,6 @@ ${paras(b.note)}
     <div class="shrow"><div class="shwrap" data-url="${esc(SITE + url)}" data-title="${esc(`《${b.title}》讀後感｜${BRAND}`)}"><button type="button" class="shbtn" aria-label="分享這篇" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/><path d="M9 15c.5-5 4.5-8 11-8"/><path d="M16 3l4 4-4 4"/></svg></button><div class="shpop" role="menu" hidden><p class="sl">分享這篇</p><button type="button" data-sh="native" hidden>更多分享方式…</button><button type="button" data-sh="threads">Threads</button><button type="button" data-sh="line">LINE</button><button type="button" data-sh="fb">Facebook</button><button type="button" data-sh="copy">複製連結</button></div></div></div>
   </article>
   <div class="pager">${prev ? `<a href="${bookUrl(prev)}" rel="prev">← ${esc(cut(prev.title, 12))}</a>` : '<span>沒有更新的了</span>'}<div class="mid"><a class="tolib" href="/book/">讀後感書庫</a></div>${next ? `<a href="${bookUrl(next)}" rel="next">${esc(cut(next.title, 12))} →</a>` : '<span>已經到底</span>'}</div>
-  ${lists.length ? `<p class="inlist"><span>收錄於書單</span>${lists.map(l => `<a href="${l.url}">${esc(l.name)}</a>`).join('')}</p>` : ''}
-  ${sameAuthor.length ? `<section class="sec"><p class="no"><i></i>SAME AUTHOR</p><h2>${esc(myAuthors.join('、'))}的其他作品讀後感</h2><div class="rel">${sameAuthor.map(mini).join('')}</div></section>` : ''}
   ${related.length ? `<section class="sec"><p class="no"><i></i>MORE IN ${esc(b.category)}</p><h2>同樣是「${esc(b.category)}」的讀後感</h2><div class="rel">${related.map(mini).join('')}</div></section>` : ''}
   ${cta()}
 </main>
@@ -571,11 +553,6 @@ top.addEventListener('click',()=>scrollTo({top:0,behavior:rm}));
   if (!fs.existsSync(path.join(ROOT, 'robots.txt'))) {
     fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   }
-
-  // 5. IndexNow：金鑰檔 + 正式部署時通知最近 3 天新增／更新的網址
-  fs.writeFileSync(path.join(OUT, INDEXNOW_KEY + '.txt'), INDEXNOW_KEY);
-  const since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
-  pingIndexNow([...new Set(urls.filter(u => (u.lastmod || '') >= since).map(u => u.loc))]);
 
   console.log(`✔ 產生 ${withNote.length} 篇讀後感頁面、${evUrls.length ? evUrls.length - 1 : 0} 篇活動紀錄、${listUrls.length ? listUrls.length - 1 : 0} 份主題書單、書庫總表、sitemap.xml（共 ${urls.length} 個網址）`);
 }
@@ -831,19 +808,6 @@ ${paras(e.text)}
     { loc: SITE + '/party/', lastmod: latest },
     ...evs.map(e => ({ loc: SITE + e.url, lastmod: e.iso })),
   ];
-}
-
-/* 通知 IndexNow（Bing、Naver、Yandex 等共用；Google 不支援）。失敗也不影響部署 */
-function pingIndexNow(list) {
-  if (process.env.VERCEL_ENV !== 'production') return;   // 只有正式網站部署才通知，預覽部署跳過
-  if (!list.length || typeof fetch !== 'function') return;
-  fetch('https://api.indexnow.org/indexnow', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ host: new URL(SITE).host, key: INDEXNOW_KEY, keyLocation: `${SITE}/${INDEXNOW_KEY}.txt`, urlList: list }),
-    ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(10000) } : {}),
-  }).then(r => console.log(`✔ IndexNow：已通知 ${list.length} 個新網址（回應 ${r.status}）`))
-    .catch(e => console.log('⚠️  IndexNow 通知失敗（不影響部署）：' + e.message));
 }
 
 main();
