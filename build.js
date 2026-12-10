@@ -32,7 +32,7 @@ const LINKS = {
 
 // ── 合作頁（/collab/）設定：要改文字、數字、代表作，改這裡就好 ──
 const COLLAB = {
-  email: 'tyty6042509@gmail.com',
+  email: process.env.CONTACT_EMAIL || '',   // 信箱設定在 Vercel 的環境變數 CONTACT_EMAIL
   stats: [            // 讀後感篇數會自動計算，其他數字手動更新
     ['events', '23', '場實體讀書會'],
     ['online', '60+', '場線上週末雜談'],
@@ -74,6 +74,25 @@ const authorUrl = name => `/author/a${fnv(name)}/`;
 
 /* ---------- shared look (取自首頁 V2 風格) ---------- */
 const CSS = `
+.agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.agrid>a{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;transition:transform .35s,box-shadow .35s}
+.agrid>a:hover{transform:translateY(-4px);box-shadow:0 18px 34px -22px rgba(40,25,10,.5)}
+.agrid>a:focus-visible{outline:3px solid #b59a6a;outline-offset:3px}
+.afan{position:relative;display:block;height:190px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.afan img{position:absolute;top:22px;left:50%;width:96px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;box-shadow:0 10px 22px -10px rgba(0,0,0,.55);transition:transform .45s}
+.afan img:nth-child(1){z-index:3;transform:translateX(-50%)}
+.afan img:nth-child(2){z-index:2;transform:translateX(-112%) rotate(-8deg) scale(.9)}
+.afan img:nth-child(3){z-index:1;transform:translateX(12%) rotate(8deg) scale(.9)}
+.afan.n2 img:nth-child(1){transform:translateX(-80%) rotate(-5deg)}.afan.n2 img:nth-child(2){transform:translateX(-20%) rotate(5deg) scale(.95)}
+.agrid>a:hover .afan img:nth-child(2){transform:translateX(-122%) rotate(-11deg) scale(.9)}
+.agrid>a:hover .afan img:nth-child(3){transform:translateX(22%) rotate(11deg) scale(.9)}
+.ameta{display:flex;flex-direction:column;gap:3px;padding:16px 18px 18px}
+.ameta b{font:500 19px/1.35 "Noto Serif TC",serif;letter-spacing:.04em}
+.ameta small{font-size:13px;color:#b59a6a;letter-spacing:.08em}
+.ameta em{font-style:normal;font-size:13.5px;color:var(--muted);line-height:1.6;margin-top:4px}
+@media(max-width:700px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.afan{height:150px}.afan img{width:72px;top:18px}.ameta{padding:12px 12px 14px}.ameta b{font-size:16px}.ameta em{display:none}}
+@media(prefers-reduced-motion:reduce){.afan img,.agrid>a{transition:none}}
+
 /* ── 合作頁 ── */
 .cb h1{font-size:clamp(30px,5vw,44px);margin-top:6px}
 .cb .lede{font-size:17px;color:var(--ink);opacity:.85;max-width:36em}
@@ -737,7 +756,8 @@ function buildCollab(books) {
     <h3 class="cbsub">合作出版社</h3>
     <div class="cbpub">${C.publishers.map(p => `<span>${esc(p)}</span>`).join('')}</div>
     ${C.stores.length ? `<h3 class="cbsub">書蟲派對合作書店</h3>
-    <div class="cbpub">${C.stores.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : ''}
+    <div class="cbpub">${C.stores.map(p => `<span>${esc(p)}</span>`).join('')}</div>
+    <p class="cbnote" style="margin-top:10px">曾在上述店家舉辦實體讀書會活動。</p>` : ''}
     <h3 class="cbsub">其他經歷</h3>
     <ul class="cbhon">${C.honors.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
   </section>
@@ -752,7 +772,7 @@ function buildCollab(books) {
 
   <section class="cbct" id="mail"><h2>來信洽談合作</h2>
     <p>書籍試讀、書評、活動合辦或節目邀約，都歡迎寫信給我，通常會在幾天內回覆。</p>
-    <div class="cbmail"><code>${esc(C.email)}</code><button type="button" id="cpMail">複製信箱</button><a href="mailto:${esc(C.email)}?subject=${subject}&body=${body}">直接寫信 →</a></div>
+    ${C.email ? `<div class="cbmail"><code>${esc(C.email)}</code><button type="button" id="cpMail">複製信箱</button><a href="mailto:${esc(C.email)}?subject=${subject}&body=${body}">直接寫信 →</a></div>` : `<div class="cbmail"><a href="${LINKS.ig}">透過 Instagram 聯絡 →</a></div>`}
     <p class="fine">點「直接寫信」會開啟信件，主旨和要填的項目已經幫你準備好。</p>
   </section>
 </main>
@@ -819,7 +839,11 @@ function buildAuthors(authors, byAuthor) {
   <p class="crumb"><a href="/">Yu聿</a> ／ <a href="/book/">讀後感書庫</a> ／ 作家專題</p>
   <h1>作家專題</h1>
   <p class="lede">讀過 ${MIN_AUTHOR} 本以上的作家，把他們的作品整理在一起，依星等由高到低排列。</p>
-  <div class="apick big">${authors.map(a => `<a href="${authorUrl(a)}">${esc(a)}<small>${byAuthor[a].length} 篇</small></a>`).join('')}</div>
+  <div class="agrid">${authors.map(a => {
+    const list = rank(byAuthor[a]), cv = list.filter(b => b.cover).slice(0, 3);
+    return `<a href="${authorUrl(a)}"><span class="afan n${cv.length}">${cv.map(b => `<img src="${esc(rel(b.cover))}" alt="" loading="lazy">`).join('')}</span>
+      <span class="ameta"><b>${esc(a)}</b><small>${list.length} 篇讀後感</small><em>${list.slice(0, 3).map(b => `《${esc(cut(b.title.split(/[:：]/)[0], 12))}》`).join('')}</em></span></a>`;
+  }).join('')}</div>
   ${cta()}
 </main>` + foot();
   fs.writeFileSync(path.join(OUT, 'author', 'index.html'), idx);
