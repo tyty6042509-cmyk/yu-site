@@ -133,17 +133,13 @@ footer a{white-space:nowrap}
 .cbct .fine{font-size:13px;color:#8d8a84;margin-top:16px}
 @media(max-width:700px){.cbnum{grid-template-columns:repeat(2,minmax(0,1fr))}.cbsv{grid-template-columns:1fr}.cbwk{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cbwk span{padding:8px 9px 10px}.cbwk b{font-size:13.5px}.cbwk small{display:none}.cbstep{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}}
 
-/* 懸浮咖啡杯：抖內 */
-.cupfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:30;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#b59a6a;color:#1c1e23;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);text-decoration:none;transition:transform .3s,background .3s}
-.cupfab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.cupfab .steam{animation:steam 2.6s ease-in-out infinite;opacity:0}
-.cupfab .steam+.steam{animation-delay:1.3s}
-@keyframes steam{0%{opacity:0;transform:translateY(2px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-3px)}}
-.cupfab .tip{position:absolute;right:60px;top:50%;transform:translate(8px,-50%);white-space:nowrap;padding:8px 14px;border-radius:999px;background:#1c1e23;color:#e9e7e3;font-size:13px;letter-spacing:.1em;opacity:0;pointer-events:none;transition:.35s;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
-.cupfab.say .tip{opacity:1;transform:translate(0,-50%)}
-.cupfab:focus-visible{outline:3px solid #b59a6a;outline-offset:3px}
-@media(hover:hover){.cupfab:hover{transform:translateY(-3px);background:#c4aa7a}.cupfab:hover .tip{opacity:1;transform:translate(0,-50%)}}
-@media(prefers-reduced-motion:reduce){.cupfab .steam{animation:none;opacity:.8}}
+/* 文末支持區（抖內） */
+.support{margin:28px 0 8px;padding:22px 24px;border:1px solid var(--line);border-radius:8px;background:var(--card);display:flex;align-items:center;gap:18px}
+.support svg{flex:none;width:34px;height:34px;stroke:#b59a6a;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.support p{margin:0;flex:1;font-size:15px;line-height:1.75;color:var(--muted)}
+.support a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#b59a6a;color:#1c1e23;text-decoration:none;font-size:14.5px;letter-spacing:.08em;white-space:nowrap;transition:background .25s}
+.support a:hover{background:#c4aa7a}.support a:focus-visible{outline:3px solid #b59a6a;outline-offset:3px}
+@media(max-width:600px){.support{flex-wrap:wrap;padding:18px}.support svg{width:28px;height:28px}.support p{flex:1 1 calc(100% - 50px)}.support a{width:100%;justify-content:center}}
 
 :root{color-scheme:light dark;--bg:light-dark(#eeece8,#16171a);--ink:light-dark(#1f2125,#e9e7e3);--muted:light-dark(#7b7b7b,#a2a19d);--card:light-dark(#f8f7f4,#1f2024);--line:light-dark(#dcd9d3,#2c2d31);--gold:#b59a6a}
 *{box-sizing:border-box;min-width:0}
@@ -499,6 +495,7 @@ function main() {
 ${paras(b.note)}
     </div>
     <div class="shrow"><div class="shwrap" data-url="${esc(SITE + url)}" data-title="${esc(`《${b.title}》讀後感｜${BRAND}`)}"><button type="button" class="shbtn" aria-label="分享這篇" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/><path d="M9 15c.5-5 4.5-8 11-8"/><path d="M16 3l4 4-4 4"/></svg></button><div class="shpop" role="menu" hidden><p class="sl">分享這篇</p><button type="button" data-sh="native" hidden>更多分享方式…</button><button type="button" data-sh="threads">Threads</button><button type="button" data-sh="line">LINE</button><button type="button" data-sh="fb">Facebook</button><button type="button" data-sh="copy">複製連結</button></div></div></div>
+    <aside class="support" aria-label="支持 Yu聿"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5c-.8.9.8 1.6 0 2.5M13 2.5c-.8.9.8 1.6 0 2.5"/><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M3 21.5h15"/></svg><p>如果這篇讀後感陪你多想了一些什麼，歡迎成為我的支持者，也讓我寫下的文字，在這裡得到回響。</p><a href="${LINKS.support}" target="_blank" rel="noopener">成為支持者</a></aside>
   </article>
   <div class="pager">${prev ? `<a href="${bookUrl(prev)}" rel="prev">← ${esc(cut(prev.title, 12))}</a>` : '<span>沒有更新的了</span>'}<div class="mid"><a class="tolib" href="/book/">讀後感書庫</a></div>${next ? `<a href="${bookUrl(next)}" rel="next">${esc(cut(next.title, 12))} →</a>` : '<span>已經到底</span>'}</div>
   ${related.length ? `<section class="sec"><p class="no"><i></i>MORE IN ${esc(b.category)}</p><h2>同樣是「${esc(b.category)}」的讀後感</h2><div class="rel">${related.map(mini).join('')}</div></section>` : ''}
@@ -529,11 +526,7 @@ function yuShare(w){if(!w)return;var enc=encodeURIComponent,btn=w.querySelector(
   if(m[k]){set(false);window.open(m[k],'_blank','noopener')}});}
 yuShare(document.querySelector('.shwrap'));
 (function(){var h=document.querySelector('article h1'),c=document.querySelector('article .bigc');var run=function(){yuFit(h,c)};run();if(document.fonts)document.fonts.ready.then(run);addEventListener('resize',run);})();
-/* 咖啡杯：讀到文末（分享鈕出現）時跳出提示，4 秒後收起；同一次造訪只跳一次（連看多篇不會一直跳） */
-(function(){var t=document.querySelector('.shrow');if(!t||!window.IntersectionObserver)return;
- var io=new IntersectionObserver(function(es){var c=document.getElementById('cupFab');if(c&&es[0].isIntersecting){io.disconnect();try{if(sessionStorage.getItem('yuCup'))return;sessionStorage.setItem('yuCup','1')}catch(e){}c.classList.add('say');setTimeout(function(){c.classList.remove('say')},4000)}});io.observe(t);})();
-</script>
-<a class="cupfab" id="cupFab" href="${LINKS.support}" target="_blank" rel="noopener" aria-label="請我喝杯咖啡（抖內支持）"><span class="tip">請我喝杯咖啡</span><svg viewBox="0 0 24 24"><path class="steam" d="M9 2.5c-.8.9.8 1.6 0 2.5"/><path class="steam" d="M13 2.5c-.8.9.8 1.6 0 2.5"/><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M3 21.5h15"/></svg></a>` + foot();
+</script>` + foot();
 
     const dir = path.join(OUT, 'book', b.id);
     fs.mkdirSync(dir, { recursive: true });

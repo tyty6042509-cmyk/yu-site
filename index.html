@@ -389,18 +389,7 @@ html.js .rv.in{opacity:1;transform:none}
 .mailfab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mailfab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(hover:hover){.mailfab:hover{transform:translateY(-3px);background:#2a2d34}}
-.totop{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 124px)}
-/* 懸浮咖啡杯：抖內 */
-.cupfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px);z-index:30;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#b59a6a;color:#1c1e23;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);text-decoration:none;transition:transform .3s,background .3s}
-.cupfab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.cupfab .steam{animation:steam 2.6s ease-in-out infinite;opacity:.0}
-.cupfab .steam+.steam{animation-delay:1.3s}
-@keyframes steam{0%{opacity:0;transform:translateY(2px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-3px)}}
-.cupfab .tip{position:absolute;right:60px;top:50%;transform:translate(8px,-50%);white-space:nowrap;padding:8px 14px;border-radius:999px;background:#1c1e23;color:#e9e7e3;font-size:13px;letter-spacing:.1em;opacity:0;pointer-events:none;transition:.35s;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
-.cupfab.say .tip{opacity:1;transform:translate(0,-50%)}
-.cupfab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-@media(hover:hover){.cupfab:hover{transform:translateY(-3px);background:#c4aa7a}.cupfab:hover .tip{opacity:1;transform:translate(0,-50%)}}
-@media(prefers-reduced-motion:reduce){.cupfab .steam{animation:none;opacity:.8}}
+.totop{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px)}
 /* ===== SEO：讀後感卡片改成真正的連結 ===== */
 a.rcard{text-decoration:none;color:inherit}
 .seg{display:inline-block;max-width:100%}
@@ -604,9 +593,11 @@ a.rcard{text-decoration:none;color:inherit}
 <section class="band" id="support"><div class="wrap two">
   <div><p class="no"><b>06</b><i></i>SUPPORT</p><h2>支持 yu聿</h2></div>
   <div>
-    <p>如果這裡的讀後感、書單、聚會或《尼采一下》，曾經陪你讀完一本書、想通一件事，歡迎用小小的方式支持我，讓我能繼續讀、繼續寫、繼續分享。</p>
+    <p>若這裡的讀後感與書單、《書蟲派對》的聚會，或《尼采一下》的聲音，曾經陪過你一段，</p>
+    <p>歡迎成為我的支持者 🌼</p>
+    <p>你的支持會變成我持續閱讀與分享的動力，<br>也讓這些文字與聲音，在這裡得到回響。</p>
     <div class="btns">
-      <a class="btn" href="https://portaly.cc/tyty.1994/support">抖內支持</a>
+      <a class="btn" href="https://portaly.cc/tyty.1994/support">成為支持者</a>
       <a class="btn ghost" href="https://portaly.cc/tyty.1994">所有連結（Portaly）</a>
     </div>
   </div>
@@ -636,7 +627,6 @@ a.rcard{text-decoration:none;color:inherit}
 </div>
 
 <button class="totop" id="toTop" aria-label="回到頂端"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-<a class="cupfab" id="cupFab" href="https://portaly.cc/tyty.1994/support" target="_blank" rel="noopener" aria-label="請我喝杯咖啡（抖內支持）"><span class="tip">請我喝杯咖啡</span><svg viewBox="0 0 24 24"><path class="steam" d="M9 2.5c-.8.9.8 1.6 0 2.5"/><path class="steam" d="M13 2.5c-.8.9.8 1.6 0 2.5"/><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M3 21.5h15"/></svg></a>
 <a class="mailfab" href="mailto:tyty6042509@gmail.com" aria-label="寄信給 Yu聿" title="寄信給我"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
 
 <div class="gs" id="gs" role="dialog" aria-modal="true" aria-label="全站搜尋" hidden>
@@ -958,9 +948,6 @@ addEventListener('keydown',e=>{
   if(!gs.hidden&&e.key==='Escape'){e.stopImmediatePropagation();close();return}
   if(gs.hidden&&e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)&&!document.querySelector('.reader.on')){e.preventDefault();open()}},true);
 })();
-// 咖啡杯：往下讀到一半時，跳出一次「請我喝杯咖啡」，4 秒後收起（同一次造訪、跨頁面只跳一次）
-(()=>{const c=document.getElementById('cupFab');if(!c)return;let done=false;
-addEventListener('scroll',()=>{if(done)return;const h=document.documentElement;if(scrollY/(h.scrollHeight-innerHeight)>.45){done=true;try{if(sessionStorage.getItem('yuCup'))return;sessionStorage.setItem('yuCup','1')}catch(e){}c.classList.add('say');setTimeout(()=>c.classList.remove('say'),4000)}},{passive:true})})();
 // 合作區：複製信箱
 (()=>{const b=document.getElementById('cpMail');if(!b)return;const t='tyty6042509@gmail.com';b.addEventListener('click',()=>{const ok=()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製信箱',1800)};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,()=>prompt('複製這個信箱',t)):prompt('複製這個信箱',t)})})();
 </script>
