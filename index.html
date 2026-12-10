@@ -486,7 +486,7 @@ a.rcard{text-decoration:none;color:inherit}
 <nav><div class="prog" id="prog"></div><div class="wrap">
   <a class="logo" href="#top"><img class="ink" src="img/yu-logo.png" alt="Yu聿"></a>
   <div class="links">
-    <a href="#about">關於我</a><a href="#reviews">讀後感</a><a href="#party">書蟲派對</a><a href="#lists">書單</a><a href="#podcast">尼采一下</a>
+    <a href="#about">關於我</a><a href="#reviews">讀後感</a><a href="#party">書蟲派對</a><a href="#lists">書單</a><a href="#podcast">尼采一下</a><a href="/collab/">合作邀約</a>
   </div>
   <button class="sbtn" id="gsNav" type="button" aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>搜尋</span></button>
   <button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="drawer"><span><i></i><i></i><i></i></span>目錄</button>
@@ -715,7 +715,7 @@ const ic={
 const grp=(t,items,open)=>`<details ${open?'open':''}><summary>${t}</summary>${items.map(([n,h,i,ext])=>
  `<a class="dlink" href="${h}"${ext?' target="_blank" rel="noopener"':''}><svg viewBox="0 0 24 24">${ic[i]}</svg>${n}</a>`).join('')}</details>`;
 $('#dbody').innerHTML=
- grp('本站目錄',[['關於 Yu聿','#about','user'],['最近讀了什麼','#reviews','book'],['主題書單','#lists','list'],['書蟲派對','#party','people'],['尼采一下','#podcast','head'],['支持 yu聿','#support','heart'],['合作洽談','#contact','mail']],1)+
+ grp('本站目錄',[['關於 Yu聿','#about','user'],['最近讀了什麼','#reviews','book'],['主題書單','#lists','list'],['書蟲派對','#party','people'],['尼采一下','#podcast','head'],['支持 yu聿','#support','heart'],['合作邀約','/collab/','mail']],1)+
  grp('其他地方',[['加入 LINE 社群',L.line,'chat',1],['每月書單',L.monthly,'list',1],['活動報名 Accupass',L.accu,'cal',1],['Instagram',L.ig,'cam',1],['Threads',L.th,'at',1],['Spotify',L.spotify,'head',1],['Portaly',L.portaly,'globe',1]],1);
 const dw=$('#drawerWrap'),mb=$('#menuBtn'),drawer=$('#drawer');
 const setDrawer=o=>{dw.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);drawer.setAttribute('aria-hidden',!o);document.body.classList.toggle('lock',o||reader.classList.contains('on'));if(o)$('#closeBtn').focus()};
