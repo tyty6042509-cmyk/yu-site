@@ -929,7 +929,7 @@ const snip=(text,k)=>{const t=flat(text);const i=t.toLowerCase().indexOf(k);if(i
 const src=p=>!p||/^(https?:|\/)/.test(p)?p:'/'+p;
 function draw(){
   const k=inp.value.trim().toLowerCase();
-  if(!k){body.innerHTML='<div class="gsg"><h4>快速前往</h4><div class="gsquick"><a href="/book/">讀後感書庫</a><a href="/party/">活動紀錄</a><a href="/author/">作家專題</a><a href="#lists" data-h>主題書單</a><a href="#podcast" data-h>尼采一下</a><a href="#party" data-h>加入書蟲派對</a></div></div><p class="gsempty">輸入書名、作者、地點或任何關鍵字</p>';return}
+  if(!k){body.innerHTML='<div class="gsg"><h4>快速前往</h4><div class="gsquick"><a href="/book/">讀後感書庫</a><a href="/party/">活動紀錄</a><a href="/author/">作家專題</a><a href="#lists" data-h>主題書單</a><a href="#podcast" data-h>尼采一下</a><a href="#party" data-h>加入書蟲派對</a><a href="/collab/">合作邀約</a></div></div><p class="gsempty">輸入書名、作者、地點或任何關鍵字</p>';return}
   const score=b=>{const T=b.title.toLowerCase(),A=String(b.author).toLowerCase();return T.includes(k)?3:A.includes(k)?2:(String(b.category)+b.quote).toLowerCase().includes(k)?1:String(b.note).toLowerCase().includes(k)?0.5:0};
   const R=books.map(b=>[score(b),b]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   const E=events.filter(e=>(e.title+' '+e.place+' '+e.date+' '+e.text).toLowerCase().includes(k));
