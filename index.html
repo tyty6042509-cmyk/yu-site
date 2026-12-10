@@ -310,6 +310,7 @@ nav{background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .cbtn{flex:1;min-width:0;text-align:center;white-space:nowrap;padding:9px 12px;border-radius:999px;font-size:14px;letter-spacing:.08em;text-decoration:none;background:#e9e7e3;color:#1c1e23;transition:background .25s}
 .cbtn:hover{background:#fff}.cbtn.alt{background:transparent;color:#d8cdb8;border:1px solid #4a4c52}.cbtn.alt:hover{border-color:#d8cdb8}
 .cbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#contact .btns{justify-content:center}#contact .btn{background:#e9e7e3;color:#1c1e23}#contact .btn.ghost{background:transparent;color:#e9e7e3;border:1px solid #6a6c72}#contact .btn.ghost:hover{border-color:#e9e7e3}
 .moments{padding-top:clamp(8px,2vw,24px)}.moments .gal-head{margin-top:0}
 .partyband .card h3{color:#f1efe9}.partyband .card p{color:#9a978f}.partyband .go{color:#d8cdb8}
 .partyband .gal-head h3{color:#f1efe9}
@@ -613,7 +614,8 @@ a.rcard{text-decoration:none;color:inherit}
 <footer class="band" id="contact"><div class="wrap">
   <p class="no"><b>07</b><i></i>CONTACT</p>
   <h2>合作洽談</h2>
-  <p>合作邀約、試讀、活動洽詢，歡迎來信。</p>
+  <p>新書書訊曝光、深度書評、書蟲派對線下共讀、Podcast 與講座合作。曾與皇冠、大塊、木馬等出版社合作，不只線上曝光，也能把書帶進實體讀書會。</p>
+  <div class="btns" style="margin:18px 0 22px"><a class="btn" href="/collab/">看合作方案</a><button class="btn ghost" type="button" id="cpMail">複製信箱</button></div>
   <div class="row">
     <span>Email：<a href="mailto:tyty6042509@gmail.com">tyty6042509@gmail.com</a></span>
     <a href="https://www.threads.com/@tyty.1994">Threads</a>
@@ -907,6 +909,7 @@ let AUTH=[];
 let books=[],events=[],ready=false,last=null;
 const SECTIONS=[
  {t:'關於 Yu聿',d:'獨立內容創作者、《書蟲派對》主辦人、《尼采一下》主持人',k:'關於 介紹 yu聿 主辦人 創作者',h:'#about'},
+ {t:'合作與邀約',d:'書訊曝光、深度書評、線下共讀、Podcast 與講座合作方案',k:'合作 邀約 邀讀 試讀 書評 出版社 業配 講座 podcast media kit',h:'/collab/'},
  {t:'聚會現場・活動照片',d:'書蟲派對各地讀書聚會的現場照片',k:'照片 活動照片 聚會 現場 紀錄 會後感',h:'#moments'},
  {t:'書蟲派對・閱讀社群',d:'線上 LINE 社群與台灣各地的實體讀書會',k:'書蟲派對 讀書會 社群 line 聚會 報名',h:'#party'},
  {t:'主題書單',d:'萬聖節書單、彩虹書單、每人此生必看書單、絕版書單、薄書書單',k:'書單 萬聖節 彩虹 此生必看 絕版 推薦 薄書 200頁 短篇',h:'#lists'},
@@ -937,7 +940,7 @@ function draw(){
   if(R.length)h+=`<div class="gsg"><h4>讀後感・${R.length} 篇</h4>${R.slice(0,8).map(b=>{const sub=b.title.toLowerCase().includes(k)||String(b.author).toLowerCase().includes(k)?esc([b.date,b.category,(String(b.rating).match(/★/g)||[]).join('')].filter(Boolean).join('・')):snip(b.quote+' '+b.note,k);
     return `<a class="gsr" href="/book/${encodeURIComponent(b.id)}/">${b.cover?`<img src="${esc(src(b.cover))}" alt="" loading="lazy">`:'<span></span>'}<span><b>${hl(b.title,k)}</b><small>${hl(b.author,k)}</small><small>${sub}</small></span></a>`}).join('')}${R.length>8?`<button type="button" class="gsall" data-all>在讀後感區看全部 ${R.length} 篇 →</button>`:''}</div>`;
   if(E.length)h+=`<div class="gsg"><h4>活動紀錄・${E.length} 場</h4>${E.slice(0,6).map(e=>`<a class="gsr" href="${e.url}">${(e.photos||[])[0]?`<img src="/img/${esc(e.photos[0])}" alt="" loading="lazy">`:'<span></span>'}<span><b>${hl(e.title,k)}</b><small>${esc([e.date,e.place].filter(Boolean).join('・'))}</small><small>${snip(e.text,k)}</small></span></a>`).join('')}</div>`;
-  if(S.length)h+=`<div class="gsg"><h4>網站內容</h4>${S.map(x=>`<a class="gsr noimg" href="${x.h}" data-h><span><b>${hl(x.t,k)}</b><small>${esc(x.d)}</small></span></a>`).join('')}</div>`;
+  if(S.length)h+=`<div class="gsg"><h4>網站內容</h4>${S.map(x=>`<a class="gsr noimg" href="${x.h}"${x.h[0]==='#'?' data-h':''}><span><b>${hl(x.t,k)}</b><small>${esc(x.d)}</small></span></a>`).join('')}</div>`;
   body.innerHTML=h||`<p class="gsempty">找不到「${esc(inp.value.trim())}」，換個關鍵字試試。</p>`;
 }
 const open=()=>{last=document.activeElement;gs.hidden=false;document.body.classList.add('lock');inp.focus();load().then(draw);draw()};
@@ -957,6 +960,8 @@ addEventListener('keydown',e=>{
 // 咖啡杯：往下讀到一半時，跳出一次「請我喝杯咖啡」，4 秒後收起（同一次造訪、跨頁面只跳一次）
 (()=>{const c=document.getElementById('cupFab');if(!c)return;let done=false;
 addEventListener('scroll',()=>{if(done)return;const h=document.documentElement;if(scrollY/(h.scrollHeight-innerHeight)>.45){done=true;try{if(sessionStorage.getItem('yuCup'))return;sessionStorage.setItem('yuCup','1')}catch(e){}c.classList.add('say');setTimeout(()=>c.classList.remove('say'),4000)}},{passive:true})})();
+// 合作區：複製信箱
+(()=>{const b=document.getElementById('cpMail');if(!b)return;const t='tyty6042509@gmail.com';b.addEventListener('click',()=>{const ok=()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製信箱',1800)};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,()=>prompt('複製這個信箱',t)):prompt('複製這個信箱',t)})})();
 </script>
 </body>
 </html>

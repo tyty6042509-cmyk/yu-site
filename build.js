@@ -29,6 +29,22 @@ const LINKS = {
   support: 'https://portaly.cc/tyty.1994/support',
   accu: 'https://www.accupass.com/organizer/detail/2509190923031367725696',
 };
+
+// ── 合作頁（/collab/）設定：要改文字、數字、代表作，改這裡就好 ──
+const COLLAB = {
+  email: 'tyty6042509@gmail.com',
+  stats: [            // 讀後感篇數會自動計算，其他數字手動更新
+    ['events', '23', '場實體讀書會'],
+    ['online', '60+', '場線上週末雜談'],
+    ['podcast', '30+', '集 Podcast《尼采一下》'],
+  ],
+  cities: '台北、台中、台南、高雄、花蓮',
+  crowd: '每場約 20 人',   // 實體活動平均人數（不想公開可改成 ''）
+  publishers: ['皇冠', '大塊', '木馬', '遠足', '奇光', '行路', '麥田', '三民'],
+  stores: ['金鳳書苑', '一間書店', '雨樵懶人書店', '承風書店', '寝る子書店'],   // 書蟲派對合作舉辦讀書會的書店
+  honors: ['書評刊登於誠品官網', '受邀至雨樵懶人書店擔任講者，講題「閱讀是一個人的事，還是一群人的派對？」'],
+  samples: ['二次人生', '幸福壽命Joyspan', '我們現在能分手了嗎'],   // 代表作：填書名（要和 reads.json 的書名開頭一致）
+};
 const RL = { 1: '不太適合我', 2: '享受過程', 3: '值得一讀', 4: '非常喜歡', 5: '一生必推' };
 const CC = { '小說': '#7a4e33', '推理恐怖': '#3a4246', '人文社科': '#2f5a55', '漫畫繪本': '#d9a54a', '歷史': '#a5583e', '散文': '#7f8f6a', '哲學': '#4c3a2e', '心理學': '#5d6f78', '報導文學': '#8b5e6b', '自然科學': '#6f8f7a', '詩': '#c9b79c', '未分類': '#9a8f84' };
 
@@ -58,6 +74,46 @@ const authorUrl = name => `/author/a${fnv(name)}/`;
 
 /* ---------- shared look (取自首頁 V2 風格) ---------- */
 const CSS = `
+/* ── 合作頁 ── */
+.cb h1{font-size:clamp(30px,5vw,44px);margin-top:6px}
+.cb .lede{font-size:17px;color:var(--ink);opacity:.85;max-width:36em}
+.cbnum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:34px 0 0;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.cbnum div{background:var(--card);padding:18px 14px;text-align:center}
+.cbnum b{display:block;font:500 clamp(24px,4vw,32px)/1.1 "Noto Serif TC",serif;letter-spacing:.02em}
+.cbnum span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.cbedge{margin:34px 0 0;padding:22px 24px;border-left:3px solid #b59a6a;background:var(--card);border-radius:0 6px 6px 0}
+.cbedge h3{font-size:19px;margin-bottom:6px}.cbedge p{margin:0;color:var(--muted)}
+.cbsv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.cbsv div{border:1px solid var(--line);border-radius:6px;padding:20px 20px 18px;background:var(--card)}
+.cbsv i{display:block;font:500 12px/1 "Noto Sans TC",sans-serif;letter-spacing:.2em;color:#b59a6a;font-style:normal;margin-bottom:10px}
+.cbsv h3{font-size:18px;margin-bottom:6px}.cbsv p{margin:0;font-size:15px;color:var(--muted)}
+.cbnote{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.cbpub{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cbpub span{padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;letter-spacing:.1em}
+.cbsub{font:500 13px/1 "Noto Sans TC",sans-serif;letter-spacing:.18em;color:var(--muted);margin:24px 0 0}
+.cbhon{margin:12px 0 0;padding:0;list-style:none}.cbhon li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}.cbhon li:last-child{border-bottom:1px solid var(--line)}
+.cbwk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.cbwk a{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card);transition:transform .3s}
+.cbwk a:hover{transform:translateY(-3px)}
+.cbwk img{width:100%;aspect-ratio:2/3;object-fit:cover}
+.cbwk span{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.cbwk b{font:500 15px/1.4 "Noto Serif TC",serif}.cbwk small{font-size:12.5px;color:var(--muted)}
+.cbstep{counter-reset:s;margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cbstep li{counter-increment:s;font-size:14.5px;line-height:1.6}
+.cbstep li::before{content:"0" counter(s);display:block;font:500 22px/1 "Noto Serif TC",serif;color:#b59a6a;margin-bottom:8px}
+.cbstep b{display:block;font-weight:500;font-size:15.5px}
+.cbstep li{color:var(--muted)}.cbstep b{color:var(--ink);margin-bottom:2px}
+footer a{white-space:nowrap}
+.cbct{margin-top:56px;background:#1c1e23;color:#e9e7e3;border-radius:8px;padding:clamp(28px,5vw,44px)}
+.cbct h2{color:#f1efe9;font-size:clamp(24px,4vw,30px)}.cbct p{color:#b9b6b0;margin:10px 0 0}
+.cbmail{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.cbmail code{font:400 15px/1 "Noto Sans TC",sans-serif;letter-spacing:.04em;padding:13px 16px;border:1px solid #3a3c42;border-radius:999px;color:#e9e7e3;user-select:all}
+.cbmail button,.cbmail a{min-height:44px;padding:0 20px;border-radius:999px;font:400 14px/1 "Noto Sans TC",sans-serif;letter-spacing:.1em;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.cbmail a{background:#e9e7e3;color:#1c1e23;border:0}.cbmail button{background:transparent;color:#e9e7e3;border:1px solid #4a4c52}
+.cbmail button:hover{border-color:#e9e7e3}
+.cbct .fine{font-size:13px;color:#8d8a84;margin-top:16px}
+@media(max-width:700px){.cbnum{grid-template-columns:repeat(2,minmax(0,1fr))}.cbsv{grid-template-columns:1fr}.cbwk{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cbwk span{padding:8px 9px 10px}.cbwk b{font-size:13.5px}.cbwk small{display:none}.cbstep{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}}
+
 /* 懸浮咖啡杯：抖內 */
 .cupfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:30;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#b59a6a;color:#1c1e23;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);text-decoration:none;transition:transform .3s,background .3s}
 .cupfab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
@@ -248,7 +304,7 @@ ${extra}
 
 const foot = () => `
 <footer>
-  <p><a href="/">Yu聿 首頁</a><a href="/book/">讀後感書庫</a><a href="${LINKS.threads}">Threads</a><a href="${LINKS.ig}">Instagram</a></p>
+  <p><a href="/">Yu聿 首頁</a><a href="/book/">讀後感書庫</a><a href="${LINKS.threads}">Threads</a><a href="${LINKS.ig}">Instagram</a><a href="/collab/">合作邀約</a></p>
   <p>© ${new Date().getFullYear()} Yu聿・書蟲派對</p>
 </footer>
 </body>
@@ -536,6 +592,9 @@ top.addEventListener('click',()=>scrollTo({top:0,behavior:rm}));
   // 3c. 主題書單頁
   const listUrls = buildBooklists(books);
 
+  // 3d. 合作頁
+  const collabUrls = buildCollab(withNote);
+
   // 4. sitemap.xml + robots.txt
   const newest = withNote.map(b => b.date).filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
   const urls = [
@@ -545,6 +604,7 @@ top.addEventListener('click',()=>scrollTo({top:0,behavior:rm}));
     ...evUrls,
     ...authorUrls,
     ...listUrls,
+    ...collabUrls,
   ];
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
@@ -640,6 +700,68 @@ function buildBooklists(books) {
 
 
 /* ---------- 作家專題：/author/<代碼>/ ---------- */
+function buildCollab(books) {
+  const C = COLLAB, url = '/collab/';
+  const find = t => books.find(b => b.title === t) || books.find(b => b.title.startsWith(t));
+  const works = C.samples.map(find).filter(Boolean);
+  const nums = [[String(books.length), '篇讀後感'], ...C.stats.map(x => [x[1], x[2]])];
+  const subject = encodeURIComponent('【合作洽詢】');
+  const body = encodeURIComponent('您好，我是：\n單位／品牌：\n聯絡人：\n合作類型（書訊曝光／深度書評／線下共讀／Podcast・講座）：\n書名與出版日（如有）：\n希望的時程：\n其他說明：\n');
+  const title = `合作與邀約｜書評、線下共讀與 Podcast｜${BRAND}`;
+  const desc = `Yu聿：${books.length} 篇讀後感、${C.stats[0][1]} 場實體讀書會、${C.stats[1][1]} 場線上雜談。提供新書書訊曝光、深度書評、書蟲派對線下共讀、Podcast 與講座合作，曾與${C.publishers.slice(0, 3).join('、')}等出版社合作。`;
+  const schema = { '@context': 'https://schema.org', '@type': 'ProfilePage', name: '合作與邀約', url: SITE + url, inLanguage: 'zh-Hant',
+    mainEntity: { '@type': 'Person', name: BRAND, url: SITE + '/', email: 'mailto:' + C.email, sameAs: [LINKS.threads, LINKS.ig] } };
+  const html = head({ title, desc, url, image: SITE + '/img/og.jpg', type: 'website', extra: `<script type="application/ld+json">${ld(schema)}</script>` }) + `
+<main class="cb wide" style="max-width:920px">
+  <p class="crumb"><a href="/">Yu聿</a> ／ 合作與邀約</p>
+  <p class="no"><i></i>COLLABORATION</p>
+  <h1>把一本書，<br>從文字帶進人群裡。</h1>
+  <p class="lede">我是 Yu聿，閱讀社群《書蟲派對》主辦人、哲學 Podcast《尼采一下》主持人。每天寫讀後感，也在台灣各地辦讀書會，讓一本書被讀到、被寫下，也被一群人當面討論。</p>
+
+  <div class="cbnum">${nums.map(([n, t]) => `<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+
+  <div class="cbedge"><h3>不只線上曝光，也能把書帶到現場</h3>
+    <p>多數書評只停留在社群貼文。書蟲派對同時有實體讀書會（${esc(C.cities)}${C.crowd ? `，${esc(C.crowd)}` : ''}）、每週線上雜談與 LINE 社群，一本書可以從書評一路延伸到面對面的討論。</p></div>
+
+  <section class="sec"><p class="no"><i></i>SERVICES</p><h2>合作項目</h2>
+    <div class="cbsv">
+      <div><i>01</i><h3>新書書訊曝光</h3><p>在 Instagram、Threads 介紹新書，讓書在出版前後被讀者看見。</p></div>
+      <div><i>02</i><h3>深度書評</h3><p>完整讀完後撰寫讀後感，同步發佈於 IG、Threads 與本站。本站每篇都有獨立頁面，能長期被 Google 搜尋到。</p></div>
+      <div><i>03</i><h3>線下共讀・主題聚會</h3><p>以指定書籍舉辦書蟲派對共讀會或主題聚會，讓讀者面對面交流，也可與書店、場地合辦。</p></div>
+      <div><i>04</i><h3>Podcast・講座</h3><p>《尼采一下》節目合作，或擔任讀書會、閱讀社群經營相關講座講者。</p></div>
+    </div>
+    <p class="cbnote">合作內容與費用依項目與時程另行報價，歡迎來信討論。</p>
+  </section>
+
+  <section class="sec"><p class="no"><i></i>TRACK RECORD</p><h2>合作實績</h2>
+    <h3 class="cbsub">合作出版社</h3>
+    <div class="cbpub">${C.publishers.map(p => `<span>${esc(p)}</span>`).join('')}</div>
+    ${C.stores.length ? `<h3 class="cbsub">書蟲派對合作書店</h3>
+    <div class="cbpub">${C.stores.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : ''}
+    <h3 class="cbsub">其他經歷</h3>
+    <ul class="cbhon">${C.honors.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+  </section>
+
+  ${works.length ? `<section class="sec"><p class="no"><i></i>SAMPLES</p><h2>合作書評範例</h2>
+    <div class="cbwk">${works.map(b => `<a href="${bookUrl(b)}">${b.cover ? `<img src="${esc(rel(b.cover))}" alt="《${esc(b.title)}》" loading="lazy">` : ''}<span><b>《${esc(cut(b.title.split(/[:：]/)[0], 16))}》</b><small>${esc(b.author)}・讀全文 →</small></span></a>`).join('')}</div>
+  </section>` : ''}
+
+  <section class="sec"><p class="no"><i></i>PROCESS</p><h2>合作流程</h2>
+    <ol class="cbstep"><li><b>來信洽詢</b>說明書籍、合作類型與時程</li><li><b>確認內容</b>討論形式並提供報價</li><li><b>閱讀與執行</b>依約定時程完成</li><li><b>發佈與回報</b>提供各平台連結</li></ol>
+  </section>
+
+  <section class="cbct" id="mail"><h2>來信洽談合作</h2>
+    <p>書籍試讀、書評、活動合辦或節目邀約，都歡迎寫信給我，通常會在幾天內回覆。</p>
+    <div class="cbmail"><code>${esc(C.email)}</code><button type="button" id="cpMail">複製信箱</button><a href="mailto:${esc(C.email)}?subject=${subject}&body=${body}">直接寫信 →</a></div>
+    <p class="fine">點「直接寫信」會開啟信件，主旨和要填的項目已經幫你準備好。</p>
+  </section>
+</main>
+<script>(function(){var b=document.getElementById('cpMail');if(!b)return;b.addEventListener('click',function(){var t='${C.email}';var done=function(){b.textContent='已複製 ✓';setTimeout(function(){b.textContent='複製信箱'},1800)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){prompt('複製這個信箱',t)});else prompt('複製這個信箱',t)})})();</script>` + foot();
+  fs.mkdirSync(path.join(OUT, 'collab'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'collab', 'index.html'), html);
+  return [{ loc: SITE + url, lastmod: new Date().toISOString().slice(0, 10) }];
+}
+
 function buildAuthors(authors, byAuthor) {
   if (!authors.length) return [];
   const rank = list => [...list].sort((a, b) => stars(b.rating) - stars(a.rating) || String(b.date).localeCompare(String(a.date)));
