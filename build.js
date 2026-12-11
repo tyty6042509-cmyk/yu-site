@@ -445,7 +445,7 @@ function main() {
     const n = stars(b.rating);
     const url = bookUrl(b);
     const lead = flat(b.quote) || flat(b.note);
-    const desc = cut(`《${b.title}》讀後感・心得${n ? `｜${'★'.repeat(n)} ${RL[n]}` : ''}｜${lead}`, 110);
+    const desc = cut(`《${b.title}》讀後感・心得${n >= 4 ? `｜${'★'.repeat(n)} ${RL[n]}` : ''}｜${lead}`, 110);
     const title = `《${b.title}》讀後感｜${b.author ? b.author + '｜' : ''}${BRAND}`;
     const image = b.cover ? abs(b.cover) : SITE + '/img/og.jpg';
     const prev = withNote[i - 1], next = withNote[i + 1];
