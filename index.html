@@ -664,8 +664,9 @@ const BL=[
  {title:'萬聖節書單',slides:R('x',19),desc:'適合在秋夜讀的詭譎故事。',url:'https://www.instagram.com/p/DfIKDvSky0T/'},
  {title:'每人此生必看書單',slides:R('m',15),desc:'書蟲們心中，一生至少要讀一次的書。',url:'https://www.instagram.com/p/Db4bUvok9vd/'},
  {title:'絕版書單',slides:['img/outprint.jpg',...R('o',6).slice(1)],desc:'那些年，我追過的絕版書們。',url:'https://www.instagram.com/p/DdoD_yfk9Ix/',page:'/booklist/out-of-print/'},
+ {title:'各國百年孤寂書單',slides:['lists/h0.jpg'],pos:'center top',desc:'被譽為各國《百年孤寂》的家族史詩馬拉松。',url:'',page:'/booklist/solitude-around-the-world/'},
  {title:'彩虹書單',slides:['r0','r1','r2','r3','r5','r4','r6','r7','r9','r8','r10','r12','r11'].map(k=>`lists/${k}.jpg`),desc:'看見另一面的彩虹',url:'https://www.instagram.com/p/Dfwt9TgE2PH/',page:'/booklist/rainbow/'}];
-$('#listCards').innerHTML=BL.map((c,i)=>`<button class="card bl" data-i="${i}"><div class="pic"><img src="${c.slides[0]}" alt="${c.title}" loading="lazy">${c.slides.length>1?`<span class="cnt">${c.slides.length} 張</span>`:''}</div>
+$('#listCards').innerHTML=BL.map((c,i)=>`<button class="card bl" data-i="${i}"><div class="pic"><img src="${c.slides[0]}" alt="${c.title}" loading="lazy"${c.pos?` style="object-position:${c.pos}"`:''}>${c.slides.length>1?`<span class="cnt">${c.slides.length} 張</span>`:''}</div>
  <div class="body"><h3>${c.title}</h3><p>${c.desc}</p><span class="go">翻開書單 →</span></div></button>`).join('');
 {const V=$('#viewer'),T=$('#vTrack');let cur=null,last=null;
  const upd=()=>{const i=Math.round(T.scrollLeft/T.clientWidth);$('#vNum').textContent=`${i+1} / ${cur.slides.length}`;$('#vPrev').disabled=i<=0;$('#vNext').disabled=i>=cur.slides.length-1};
@@ -903,7 +904,7 @@ const SECTIONS=[
  {t:'合作與邀約',d:'書訊曝光、深度書評、線下共讀、Podcast 與講座合作方案',k:'合作 邀約 邀讀 試讀 書評 出版社 業配 講座 podcast media kit',h:'/collab/'},
  {t:'聚會現場・活動照片',d:'書蟲派對各地讀書聚會的現場照片',k:'照片 活動照片 聚會 現場 紀錄 會後感',h:'#moments'},
  {t:'書蟲派對・閱讀社群',d:'線上 LINE 社群與台灣各地的實體讀書會',k:'書蟲派對 讀書會 社群 line 聚會 報名',h:'#party'},
- {t:'主題書單',d:'萬聖節書單、彩虹書單、每人此生必看書單、絕版書單、薄書書單',k:'書單 萬聖節 彩虹 此生必看 絕版 推薦 薄書 200頁 短篇',h:'#lists'},
+ {t:'主題書單',d:'萬聖節書單、彩虹書單、每人此生必看書單、絕版書單、薄書書單、各國百年孤寂書單',k:'書單 萬聖節 彩虹 此生必看 絕版 推薦 薄書 200頁 短篇 百年孤寂 馬奎斯 魔幻寫實 家族史詩',h:'#lists'},
  {t:'《尼采一下》Podcast',d:'用日常的語言聊哲學',k:'尼采一下 尼采 podcast 哲學 spotify apple',h:'#podcast'},
  {t:'支持 yu聿',d:'抖內支持、所有連結',k:'支持 抖內 贊助 portaly',h:'#support'},
  {t:'合作洽談',d:'合作邀約、試讀、活動洽詢',k:'合作 邀約 試讀 洽詢 email 聯絡',h:'#contact'}];

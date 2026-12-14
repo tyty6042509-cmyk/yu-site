@@ -677,7 +677,7 @@ function buildBooklists(books) {
       <span class="anum">${String(i + 1).padStart(2, '0')}</span>
       ${b.cover ? `<img src="${esc(rel(b.cover))}" alt="《${esc(b.title)}》書封" loading="lazy">` : '<span></span>'}
       <span class="abody">
-        <span class="rmeta">${x.pages ? `<span class="pgs">${x.pages} 頁</span>` : ''}${x.publisher ? `<span>${esc(x.publisher)}</span>` : ''}${stars(b.rating) ? `<span class="stars">${'★'.repeat(stars(b.rating))}${'☆'.repeat(5 - stars(b.rating))}</span><span>${RL[stars(b.rating)]}</span>` : ''}</span>
+        <span class="rmeta">${x.tag ? `<span class="pgs">${esc(x.tag)}</span>` : ''}${x.pages ? `<span class="pgs">${x.pages} 頁</span>` : ''}${x.publisher ? `<span>${esc(x.publisher)}</span>` : ''}${stars(b.rating) ? `<span class="stars">${'★'.repeat(stars(b.rating))}${'☆'.repeat(5 - stars(b.rating))}</span><span>${RL[stars(b.rating)]}</span>` : ''}</span>
         <b>《${esc(b.title)}》${esc(b.author)}</b>
         ${q ? `<q>${esc(cut(q, 90))}</q>` : ''}
         <span class="go">讀完整讀後感 →</span>
