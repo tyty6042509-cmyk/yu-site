@@ -1,0 +1,68 @@
+{
+  "_說明": "書蟲派對行事曆。date 用 YYYY-MM-DD；多天活動加 end；type 是 online 或 offline；url 放報名連結；status 可寫「已額滿」；note 是小字補充。過期的場次網站會自動隱藏。",
+  "items": [
+    {
+      "date": "2026-12-06",
+      "type": "online",
+      "title": "週末雜談",
+      "no": "64th",
+      "place": "線上"
+    },
+    {
+      "date": "2026-12-12",
+      "end": "2026-12-13",
+      "type": "offline",
+      "title": "柳川日和市集",
+      "note": "我沒有擺攤，但會去逛市集，歡迎台中朋朋線下認親",
+      "place": "台中"
+    },
+    {
+      "date": "2026-12-17",
+      "type": "offline",
+      "title": "聖誕 Book 派對",
+      "no": "台北場",
+      "status": "已額滿",
+      "place": "台北"
+    },
+    {
+      "date": "2026-12-20",
+      "type": "online",
+      "title": "週末雜談",
+      "no": "65th",
+      "place": "線上"
+    },
+    {
+      "date": "2027-01-03",
+      "type": "online",
+      "title": "週末雜談",
+      "no": "66th",
+      "time": "20:30–23:00",
+      "place": "線上"
+    },
+    {
+      "date": "2027-01-10",
+      "type": "online",
+      "title": "週末雜談",
+      "no": "67th",
+      "time": "20:30–23:00",
+      "place": "線上"
+    },
+    {
+      "date": "2027-01-17",
+      "type": "offline",
+      "title": "《書蟲派對》2027.01",
+      "no": "25th",
+      "time": "13:30–16:30",
+      "place": "台北",
+      "url": "https://www.accupass.com/event/2612141325116212771400"
+    },
+    {
+      "date": "2027-01-31",
+      "type": "online",
+      "title": "週末雜談",
+      "no": "68th",
+      "time": "20:30–23:00",
+      "place": "線上"
+    }
+  ]
+}

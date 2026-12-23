@@ -431,6 +431,24 @@ function main() {
     if (SKIP.has(name)) continue;
     fs.cpSync(path.join(ROOT, name), path.join(OUT, name), { recursive: true });
   }
+
+  // 首頁：把即將舉辦的實體活動寫成 Google 看得懂的活動資料
+  try {
+    const sc = JSON.parse(fs.readFileSync(path.join(ROOT, 'schedule.json'), 'utf8'));
+    const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const evs = (sc.items || []).filter(x => x.type === 'offline' && x.url && (x.end || x.date) >= today).map(x => {
+      const [st, en] = String(x.time || '').split(/[–-]/).map(s => s && s.trim());
+      return { '@context': 'https://schema.org', '@type': 'Event', name: `${x.title}｜書蟲派對`,
+        startDate: x.date + (st ? `T${st}:00+08:00` : ''), endDate: (x.end || x.date) + (en ? `T${en}:00+08:00` : ''),
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+        location: { '@type': 'Place', name: x.place, address: { '@type': 'PostalAddress', addressLocality: x.place, addressCountry: 'TW' } },
+        organizer: { '@type': 'Person', name: BRAND, url: SITE + '/' }, url: x.url, offers: { '@type': 'Offer', url: x.url } };
+    });
+    if (evs.length) {
+      const hp = path.join(OUT, 'index.html');
+      fs.writeFileSync(hp, fs.readFileSync(hp, 'utf8').replace('</head>', evs.map(e => `<script type="application/ld+json">${ld(e)}</script>`).join('\n') + '\n</head>'));
+    }
+  } catch (e) { console.warn('⚠ schedule.json 讀取失敗，首頁行事曆略過：' + e.message); }
   // 舊的產出（如果有人把 book/ 傳進 repo）以新產生的為準
   fs.rmSync(path.join(OUT, 'book'), { recursive: true, force: true });
 

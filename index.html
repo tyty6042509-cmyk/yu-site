@@ -312,6 +312,26 @@ nav{background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .cbtn:hover{background:#fff}.cbtn.alt{background:transparent;color:#d8cdb8;border:1px solid #4a4c52}.cbtn.alt:hover{border-color:#d8cdb8}
 .cbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #contact .btns{justify-content:center}#contact .btn{background:#e9e7e3;color:#1c1e23}#contact .btn.ghost{background:transparent;color:#e9e7e3;border:1px solid #6a6c72}#contact .btn.ghost:hover{border-color:#e9e7e3}
+/* 近期活動行事曆 */
+.sched{margin:40px 0 8px;border-top:1px solid #3a3c42}
+.sched h3{display:flex;align-items:baseline;gap:12px;margin:22px 0 6px;font-size:19px;color:#f1efe9}
+.sched h3 small{font:500 11px/1 "Noto Sans TC",sans-serif;letter-spacing:.22em;color:#8d8a84}
+.srow{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid #2f3137}
+.sday{display:flex;align-items:baseline;gap:8px;color:#e9e7e3}
+.sday b{font:600 38px/1 "Noto Serif TC",serif;letter-spacing:-.01em}
+.sday span{font-size:12px;letter-spacing:.12em;color:#b9b6b0;line-height:1.35}
+.srow.off .sday b{color:#d9a27c}
+.stit{min-width:0}.stit h4{margin:0;font:500 17px/1.45 "Noto Serif TC",serif;color:#f1efe9}
+.stit p{margin:3px 0 0;font-size:13.5px;color:#b9b6b0;line-height:1.6}
+.sside{display:flex;align-items:center;gap:12px;justify-content:flex-end;text-align:right}
+.splace{font-size:15px;color:#e9e7e3;letter-spacing:.08em;white-space:nowrap}
+.sgo{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:#c9744a;color:#fff;font-size:13.5px;letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+.sgo:hover{background:#d8865c}.sfull{padding:5px 12px;border-radius:999px;border:1px solid #6a6c72;color:#b9b6b0;font-size:12.5px;white-space:nowrap}
+.sched .sx{display:none}.sched.open .sx{display:grid}
+.stog{margin:14px 0 0;padding:9px 18px;border-radius:999px;border:1px solid #4a4c52;background:transparent;color:#e9e7e3;font:400 13.5px/1 'Noto Sans TC',sans-serif;letter-spacing:.06em;cursor:pointer}.stog:hover{border-color:#e9e7e3}
+.snote{margin:14px 0 0;font-size:13px;color:#8d8a84}
+.smob{display:none}
+@media(max-width:640px){.srow{grid-template-columns:64px minmax(0,1fr) auto;gap:10px;padding:12px 0}.sday b{font-size:28px}.stit h4{font-size:15.5px}.stit p{font-size:12.5px}.sside{grid-column:auto!important;justify-content:flex-end!important;text-align:right!important;gap:8px}.splace{font-size:13px}.sgo{min-height:34px;padding:0 12px;font-size:12.5px}.srow.on .sside{display:none}.smob{display:inline}.sday b{font-size:30px}.sday{flex-direction:column;gap:2px}.sside{grid-column:2;justify-content:flex-start;text-align:left}}
 .moments{padding-top:clamp(8px,2vw,24px)}.moments .gal-head{margin-top:0}
 .partyband .card h3{color:#f1efe9}.partyband .card p{color:#9a978f}.partyband .go{color:#d8cdb8}
 .partyband .gal-head h3{color:#f1efe9}
@@ -551,6 +571,7 @@ a.rcard{text-decoration:none;color:inherit}
       <div class="btns"><a class="btn" href="https://line.me/ti/g2/36DOh-WVhRweSjRsBYB60fqVSt74QQEZLzNZzw">加入 LINE 社群</a></div>
     </div>
   </div>
+  <div class="sched" id="sched" hidden></div>
   <div class="grid" id="partyCards"></div>
 </div></section>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vTitle">
@@ -951,6 +972,31 @@ addEventListener('keydown',e=>{
 })();
 // 合作區：複製信箱
 (()=>{const b=document.getElementById('cpMail');if(!b)return;const t='tyty6042509@gmail.com';b.addEventListener('click',()=>{const ok=()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製信箱',1800)};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,()=>prompt('複製這個信箱',t)):prompt('複製這個信箱',t)})})();
+// 近期活動（schedule.json）：只顯示還沒結束的場次
+fetch('schedule.json').then(r=>r.json()).then(d=>{
+  const box=document.getElementById('sched');if(!box)return;
+  const t=new Date(),pad=n=>String(n).padStart(2,'0'),today=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+  const W=['SUN.','MON.','TUE.','WED.','THU.','FRI.','SAT.'];
+  const list=(d.items||[]).filter(x=>(x.end||x.date)>=today).sort((a,b)=>a.date<b.date?-1:1).slice(0,6);
+  if(!list.length)return;
+  const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const day=s=>{const[y,m,dd]=s.split('-').map(Number);return {m,d:dd,w:W[new Date(Date.UTC(y,m-1,dd)).getUTCDay()]}};
+  const off=list.find(x=>x.type==='offline');
+  const show=new Set([list[0]]);if(off)show.add(off);else if(list[1])show.add(list[1]);
+  const row=x=>{
+    const a=day(x.date),b=x.end?day(x.end):null;
+    const num=b?(pad(a.d)+'–'+pad(b.d)):pad(a.d),sub=a.m+' 月'+(b?'':'<br>'+a.w);
+    const meta=[x.no,x.time].filter(Boolean).map(esc).join(' · ')+(x.type==='online'&&x.place?`<span class="smob"> · ${esc(x.place)}</span>`:'');
+    const side=x.url?`<a class="sgo" href="${esc(x.url)}" target="_blank" rel="noopener">報名 →</a>`:(x.status?`<span class="sfull">${esc(x.status)}</span>`:'');
+    return `<div class="srow ${x.type==='offline'?'off':'on'}"><div class="sday"><b>${num}</b><span>${sub}</span></div><div class="stit"><h4>${esc(x.title)}</h4>${meta||x.note?`<p>${meta}${meta&&x.note?'<br>':''}${esc(x.note||'')}</p>`:''}</div><div class="sside"><span class="splace">${esc(x.place||'')}</span>${side}</div></div>`;
+  };
+  const rest=list.filter(x=>!show.has(x));
+  box.innerHTML='<h3>近期活動<small>UPCOMING</small></h3>'+list.map(x=>show.has(x)?row(x):row(x).replace('class="srow','class="srow sx')).join('')+
+    (rest.length?`<button class="stog" type="button" aria-expanded="false">看完整行事曆（還有 ${rest.length} 場）↓</button>`:'')+
+    '<p class="snote">線上週末雜談在 LINE 社群舉行，加入社群就能參加。</p>';
+  const tg=box.querySelector('.stog');if(tg)tg.onclick=()=>{const o=!box.classList.contains('open');box.classList.toggle('open',o);tg.setAttribute('aria-expanded',o);tg.textContent=o?'收起 ↑':`看完整行事曆（還有 ${rest.length} 場）↓`;};
+  box.hidden=false;
+}).catch(()=>{});
 </script>
 </body>
 </html>
