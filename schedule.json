@@ -1,5 +1,5 @@
 {
-  "_說明": "書蟲派對行事曆。date 用 YYYY-MM-DD；多天活動加 end；type 是 online 或 offline；url 放報名連結；status 可寫「已額滿」；note 是小字補充。過期的場次網站會自動隱藏。",
+  "_說明": "書蟲派對行事曆。date 用 YYYY-MM-DD；多天活動加 end；type 是 online 或 offline；url 放報名連結；status 可寫「已額滿」；note 是小字補充。過期的場次網站會自動隱藏。 實體活動可另加 venue（場地名）、address（地址）、desc（一句介紹）、price（票價，數字即可）。",
   "items": [
     {
       "date": "2026-12-06",
@@ -54,7 +54,11 @@
       "no": "25th",
       "time": "13:30–16:30",
       "place": "台北",
-      "url": "https://www.accupass.com/event/2612141325116212771400"
+      "url": "https://www.accupass.com/event/2612141325116212771400",
+      "venue": "齊文藝室共享空間咖啡廳｜鋼琴畫室",
+      "address": "台北市中正區南陽街32號3樓",
+      "desc": "書蟲派對 2027 年 1 月台北場：帶一本最近在讀的書，和喜歡閱讀的人面對面聊書。",
+      "price": ""
     },
     {
       "date": "2027-01-31",

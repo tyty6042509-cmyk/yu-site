@@ -441,8 +441,12 @@ function main() {
       return { '@context': 'https://schema.org', '@type': 'Event', name: `${x.title}｜書蟲派對`,
         startDate: x.date + (st ? `T${st}:00+08:00` : ''), endDate: (x.end || x.date) + (en ? `T${en}:00+08:00` : ''),
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
-        location: { '@type': 'Place', name: x.place, address: { '@type': 'PostalAddress', addressLocality: x.place, addressCountry: 'TW' } },
-        organizer: { '@type': 'Person', name: BRAND, url: SITE + '/' }, url: x.url, offers: { '@type': 'Offer', url: x.url } };
+        location: { '@type': 'Place', name: x.venue || x.place, address: { '@type': 'PostalAddress', ...(x.address ? { streetAddress: x.address } : {}), addressLocality: x.place, addressCountry: 'TW' } },
+        description: x.desc || `${x.title}：書蟲派對讀書會，和喜歡閱讀的人面對面聊書。`,
+        image: [SITE + (fs.existsSync(path.join(ROOT, 'img', 'party-og.jpg')) ? '/img/party-og.jpg' : '/img/og.jpg')],
+        performer: { '@type': 'Person', name: BRAND, url: SITE + '/' },
+        organizer: { '@type': 'Person', name: BRAND, url: SITE + '/' }, url: x.url,
+        offers: { '@type': 'Offer', url: x.url, availability: 'https://schema.org/InStock', ...(String(x.price || '') !== '' ? { price: String(x.price).replace(/[^\d.]/g, ''), priceCurrency: 'TWD' } : {}) } };
     });
     if (evs.length) {
       const hp = path.join(OUT, 'index.html');
